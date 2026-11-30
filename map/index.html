@@ -236,7 +236,7 @@ html[lang="ko"] body{word-break:keep-all}
     <div class="seg" id="colour">
       <button data-v="0" data-i18n="lineOnly">Line only</button><button data-v="1" data-i18n="byFloor">By floor</button><button data-v="2" data-i18n="byHeight">By height</button>
     </div>
-    <div class="checks"><label title="Blossom, leaves and other seasonal marks in the season's own colour" data-i18n-title="saccT"><input type="checkbox" id="sacc"> <span data-i18n="sacc">Seasonal ink</span></label></div>
+    <div class="checks"><label title="Blossom, leaves and other seasonal marks in the season's own colour" data-i18n-title="saccT"><input type="checkbox" id="sacc" checked> <span data-i18n="sacc">Seasonal ink</span></label></div>
     <div class="legend" id="legend" hidden></div>
   </div>
 
@@ -790,7 +790,7 @@ const U = {
   // G4: contour lines with Real heights (0 off, the default (MiKo 2026-11-15 14:31), 1 everywhere, 2 open ground only); ?cont=N or the switch (saved)
   uCont:{value:(()=>{ const m=/[?&]cont=(\d)/.exec(location.search); if(m) return +m[1]; try{ const v=localStorage.getItem('seoulplaza.cont'); if(v!==null) return +v; }catch(e){} return 0; })()},
   uSnow:{value:SEAS==='wi'&&snowToday()?1:0}, uAut:{value:SEAS==='au'?1:0}, uBare:{value:SEAS==='wi'?1:0},
-  uSumI:{value:SEAS==='su'?SUM_I:0}, uSumF:{value:SEAS==='su'?SUM_F:0}, uSAcOn:{value:0}, uSAc:{value:new THREE.Color(...(SEAS_ACC[SEAS]||SEAS_ACC.su))},
+  uSumI:{value:SEAS==='su'?SUM_I:0}, uSumF:{value:SEAS==='su'?SUM_F:0}, uSAcOn:{value:1}, uSAc:{value:new THREE.Color(...(SEAS_ACC[SEAS]||SEAS_ACC.su))},
   uPaper:{value:new THREE.Color()}, uInk:{value:new THREE.Color()}, uAccent:{value:new THREE.Color()}, uGreen:{value:new THREE.Color()}, uGlass:{value:new THREE.Color()}, uStone:{value:new THREE.Color()},
   uRamp:{value:[0,1,2,3,4,5].map(()=>new THREE.Color())}, uMode:{value:0}, uCut:{value:999},
   uCutAll:{value:1}, uGap:{value:0}, uFloorLines:{value:1}, uDetail:{value:1}, uCons:{value:1}, uPx:{value:4},
@@ -1035,10 +1035,14 @@ function applyStyle(name){
 }
 function legend(){ const el=$('legend'), m=U.uMode.value; el.hidden=!m; if(!m) return; const s=STYLES[store.get('style','blueprint')]||STYLES.blueprint;
   el.innerHTML=''; (m===1?BANDS:HBANDS).forEach((t,i)=>{ const d=document.createElement('div'); d.style.setProperty('--c',s.ramp[i]); d.textContent=t; el.appendChild(d); }); }
-const darkPref=matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme!=='light' || document.documentElement.dataset.theme==='dark';
 // pc-c90: a saved name that is no style (an old or malformed value) opens the default style, which applyStyle then saves over it
 // pc-jcia.3: a style the address names wins over the saved one (and is saved, as a press of its button would)
-const styleSet=(()=>{ const sd=darkPref?'cyanotype':'blueprint', s0=(VH0&&VH0.st)||store.get('style',sd); return segment('style',Object.prototype.hasOwnProperty.call(STYLES,s0)?s0:sd,applyStyle); })();
+// pc-a8kr: the page opens in Blueprint, dark-mode devices too (MiKo 11-30); a saved style is used only when the visitor picked it
+// (a press of its button, or a link that names it), not one the page saved by itself on an earlier open
+const styleSet=(()=>{ const sd='blueprint', s0=(VH0&&VH0.st)||(store.get('stylePick',false)?store.get('style',sd):sd);
+  if(VH0&&VH0.st) store.set('stylePick',true);
+  on($('style'),'click',e=>{ if(e.target.closest('button')) store.set('stylePick',true); });
+  return segment('style',Object.prototype.hasOwnProperty.call(STYLES,s0)?s0:sd,applyStyle); })();
 segment('colour',store.get('colour2',0),v=>{ U.uMode.value=+v; store.set('colour2',+v); /* new key: line-only is the default again even where 'by floor' was stored */ legend(); each(q=>q.tint()); });
 function syncCut(){ const v=+$('cut').value, max=+$('cut').max; U.uCut.value = v>=max?999:v; $('cutOut').textContent = v>=max?TX('cutAll'):('1–'+v); }
 on($('cut'),'input',syncCut);
@@ -1056,6 +1060,8 @@ on($('floorLines'),'change',e=>{ U.uFloorLines.value=e.target.checked?2:1; });  
 on($('detail'),'change',e=>{ U.uDetail.value=e.target.checked?1:0; });
 on($('cons'),'change',e=>{ U.uCons.value=e.target.checked?1:0; });
 on($('sacc'),'change',e=>{ U.uSAcOn.value=e.target.checked?1:0; });
+// pc-o5vj: seasonal ink is on by default (MiKo 11-30); follow the box in case the browser restored an unticked one on reload
+U.uSAcOn.value=$('sacc').checked?1:0;
 // pc-df2.5: weather, a screen layer in the style's ink over the drawing; nothing runs while it is off
 // pc-sns: a flake on a dark style: a small dot (default) or a tiny six-armed star, in the pale ink (study knob ?snowv=)
 const SNOWV=new URLSearchParams(location.search).get('snowv')||'dot';
@@ -1493,7 +1499,7 @@ setInterval(()=>{ if(!viewStill()) return;
 // sheet is the open one, else when that sheet opens (PG.add)
 PG.viewHash=()=>{ const v=VH0;
 if(!v) return;
-  if(v.st&&v.st!==STYN) styleSet(v.st);
+  if(v.st&&v.st!==STYN){ styleSet(v.st); store.set('stylePick',true); }
   if(v.se) sunDateSet(VH_SE[v.se]);
   if(v.r!=null) while(view.rot!==v.r) rotate(1);
   if(PG.host&&VH.no===PG.host.no){ const L=PG.lim;
@@ -12519,7 +12525,9 @@ function pointsMat(tex,aspect,cells,minPx,simplePx,rows,isPpl){
       float px=size*uPx; vSimple = px<uSimplePx ? 1.0 : 0.0;
       bool on = uDraw>delay && px>=uMinPx && inClip((modelMatrix*vec4(position,1.0)).xz);
       // pc-gho: a figure lifted to uPMin is raised by half its growth, so its feet stay where they were
-      float pq=max(px,uPMin); gl_Position.y+=(pq-px)/uCH*gl_Position.w;
+      // pc-escj (MiKo 11-30): the lift is at most 3 times the figure's own size, so the farthest people, just past uMinPx, stay small
+      // next to their buildings; close-ups keep the full uPMin
+      float pq=max(px,min(uPMin,px*3.0)); gl_Position.y+=(pq-px)/uCH*gl_Position.w;
       gl_PointSize = on ? pq : 0.0; if(!on) gl_Position=vec4(2.0,2.0,2.0,1.0); }`,
   fragmentShader:`
     uniform sampler2D uMap; uniform vec3 uPaper,uInk,uGreen; uniform vec3 uRamp[6]; uniform float uMode,uAspect,uCells,uRows; varying float vHue,vCell,vSimple; uniform float uBare,uSAcOn,uSumI,uSumF; uniform vec3 uSAc;
