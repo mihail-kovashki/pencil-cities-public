@@ -51,14 +51,51 @@ body.dark-sheet .titleblock>div{border-color:rgba(234,241,255,.3)}
 .lbl.lft{padding:0 7px 0 0;border-left:none;border-right:1px solid currentColor;text-align:right}.lbl.lft i{left:auto;right:-3px}
 .lbl.mid{padding:0;border:none;text-align:right}.lbl.mid i{left:calc(var(--lead) - 2px)}.lbl.mid::after{content:'';position:absolute;left:var(--lead);bottom:0;height:var(--lift);border-left:1px solid currentColor}
 
-.panel{position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top,0px));width:272px;max-height:calc(100% - 32px);overflow:auto;
-  background:var(--panel);border:1px solid var(--rule);box-shadow:0 6px 24px var(--shadow);backdrop-filter:blur(6px);
-  padding:14px 14px 12px;display:flex;flex-direction:column;gap:12px}
-.panel h1{margin:0;font:700 22px/1 var(--f-display);letter-spacing:.06em;text-transform:uppercase;text-wrap:balance}
-.panel .sub{font-size:12px;color:var(--ink-2);margin-top:3px;padding-right:34px}
-.grp{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--rule);padding-top:10px}
-.grp>label,.ghead{font:600 11px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2);display:flex;justify-content:space-between;align-items:baseline}
-.ghead output{font-family:var(--f-mono);font-size:11px;letter-spacing:0;text-transform:none;color:var(--ink)}
+/* pc-uqy0 (MiKo 2026-11-30, the approved prototype): a tool bar of six drawers; a wide screen has it down the left side with the drawer
+   beside it, a phone along the bottom with the drawer above it and the sheet's title at the top left */
+#bar{position:fixed;z-index:8;background:var(--panel);border:1px solid var(--rule);box-shadow:0 6px 24px var(--shadow);backdrop-filter:blur(6px);display:flex}
+#bar button{border:0;background:transparent;color:var(--ink-2);font:500 10.5px/1 var(--f-body);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:4px;cursor:pointer;padding:0}
+#bar svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.3}
+#bar button:hover{color:var(--ink)}
+#bar button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+#drawer{position:fixed;z-index:7;background:var(--panel);border:1px solid var(--rule);box-shadow:0 6px 24px var(--shadow);backdrop-filter:blur(6px);
+  overflow:auto;overscroll-behavior:contain;padding:12px 14px 14px}
+#drawer[hidden],.dsec[hidden]{display:none}
+.dsec{display:flex;flex-direction:column;gap:9px}
+.dhead{display:flex;justify-content:space-between;align-items:center;font:600 12px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.dx{border:0;background:none;color:var(--ink-2);font-size:17px;line-height:1;padding:2px 4px;cursor:pointer}
+.dsub{font:600 10.5px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin-top:4px;display:flex;justify-content:space-between;align-items:baseline}
+.dsub output{font-family:var(--f-mono);font-size:11px;letter-spacing:0;text-transform:none;color:var(--ink)}
+#sheetsGrp{display:flex;flex-direction:column;gap:6px}
+#sheetsGrp[hidden]{display:none}
+/* a switch: the words on the left, the switch on the right */
+.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;cursor:pointer}
+.sw input{appearance:none;-webkit-appearance:none;width:32px;height:18px;border:1.2px solid var(--ink);border-radius:10px;position:relative;cursor:pointer;
+  margin:0;flex:none;background:transparent;transition:background .15s}
+.sw input::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--ink);transition:left .15s}
+.sw input:checked{background:var(--ink)}
+.sw input:checked::after{left:16px;background:var(--sheet)}
+.sw input:disabled{opacity:.4;cursor:default}
+#keyMap{width:100%;height:auto;display:block}
+#keyMap path{fill:var(--panel);stroke:var(--ink);stroke-width:.8;cursor:pointer;transition:fill .12s}
+#keyMap path:hover{fill:var(--chip)}
+#keyMap path.on{fill:var(--ink)}
+#keyMap text{font:600 6.3px var(--f-display);fill:var(--ink);text-anchor:middle;pointer-events:none;letter-spacing:.03em}
+#keyMap text.on{fill:var(--sheet)}
+html[lang="ko"] #keyMap text{font-family:var(--f-body);font-weight:500;font-size:6px;letter-spacing:0}
+#keyCap{min-height:1.3em}
+#pTitle{position:fixed;z-index:6;left:12px;top:calc(12px + env(safe-area-inset-top,0px));max-width:calc(100% - 24px);background:var(--panel);
+  border:1px solid var(--rule);box-shadow:0 4px 14px var(--shadow);padding:7px 10px 8px;backdrop-filter:blur(6px)}
+#pTitle h1{margin:0;font:700 17px/1.05 var(--f-display);letter-spacing:.06em;text-transform:uppercase;text-wrap:balance}
+#pTitle .sub{font-size:11px;color:var(--ink-2);margin-top:2px}
+@media (min-width:721px){
+  #bar{left:16px;top:50%;transform:translateY(-50%);flex-direction:column;width:64px}
+  #bar button{height:56px;border-bottom:1px solid var(--rule)}
+  #bar button:last-child{border-bottom:0}
+  #drawer{left:92px;top:50%;transform:translateY(-50%);width:300px;max-height:calc(100% - 32px)}
+  #pTitle{display:none}
+}
 .seg{display:flex;border:1px solid var(--rule)}
 .seg button{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:500 12px/1 var(--f-body);padding:7px 4px;cursor:pointer}
 .seg button+button{border-left:1px solid var(--rule)}
@@ -71,13 +108,6 @@ body.dark-sheet .titleblock>div{border-color:rgba(234,241,255,.3)}
 #sheets>button,#sheets>a.sheetLink{border-left:0;box-shadow:inset -1px -1px 0 var(--rule);white-space:nowrap}
 .row{display:flex;gap:6px;align-items:center}
 .vigs{display:grid;gap:3px}
-#vigMenu{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center}
-@media (min-width:721px){ body:not(.nopanel) #vigMenu{left:calc(50% + 152px)} }
-#vigBtn{box-shadow:0 4px 14px var(--shadow);background:var(--panel)}
-#vigMenu .vigs{margin-top:6px;width:260px;padding:6px;background:var(--panel);border:1px solid var(--rule);box-shadow:0 6px 24px var(--shadow);backdrop-filter:blur(6px);max-height:calc(100vh - 90px);overflow:auto}
-#vigMenu .vigs[hidden]{display:none}
-#vigMenu .vigs button{background:var(--panel)}
-#vigMenu .vigs button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
 .vigs button{border:1px solid var(--rule);background:transparent;color:var(--ink);text-align:left;font:500 12px/1.2 var(--f-body);padding:6px 8px;cursor:pointer}
 .vigs button small{display:block;font-weight:400;opacity:.7;font-size:11px}
 .vigs button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
@@ -85,9 +115,6 @@ body.dark-sheet .titleblock>div{border-color:rgba(234,241,255,.3)}
 .btn:hover{border-color:var(--ink-2)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
-.checks{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:12.5px}
-.checks label{display:flex;gap:6px;align-items:center;cursor:pointer}
-.checks input{accent-color:var(--accent);margin:0}
 #facing{font-family:var(--f-mono);font-size:11.5px;color:var(--ink-2);margin-left:auto}
 #compass{width:30px;height:30px;flex:none}
 .hint{font-size:11.5px;color:var(--ink-2);line-height:1.4}
@@ -117,18 +144,14 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
 .card .x{position:absolute;right:8px;top:6px;border:0;background:none;color:var(--ink-2);font-size:18px;cursor:pointer;padding:2px 6px}
 .card .note{font-size:11.5px;color:var(--ink-2)}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--sheet);font-size:12px;padding:4px 7px;transform:translate(12px,12px);white-space:nowrap}
-#toggle{display:none}
-#hidePanel{position:absolute;right:0;top:0;padding:5px 8px}
-.panel h1{padding-right:34px}   /* flush with the title's top and the controls' right edge */
 .titleblock .big{position:relative;padding-right:40px}
-@media (min-width:721px) and (max-width:805px){ body.d3:not(.nopanel) .titleblock{min-width:0;left:calc(16px + 302px + 12px)} }
 #hideTb{position:absolute;right:6px;top:6px;padding:4px 7px}
 #showTb{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:none;box-shadow:0 4px 14px var(--shadow)}
 @media (min-width:721px){ body.notb .titleblock{display:none} body.notb #showTb{display:inline-flex} }
 #showPanel{position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top,0px));display:none;box-shadow:0 4px 14px var(--shadow)}
-@media (min-width:721px){ body.nopanel .panel{display:none} body.nopanel #showPanel{display:inline-flex} }
-/* pc-jcia.7: the short credit in the panel's head, shown at 720 px wide or less (the media rule below) */
-#credMini{display:none;font-size:10.5px;color:var(--ink-2);margin-top:4px;padding-right:104px}
+@media (min-width:721px){ body.nopanel #bar,body.nopanel #drawer{display:none} body.nopanel #showPanel{display:inline-flex} }
+/* pc-jcia.7: the short credit under the phone title (#pTitle, shown at 720 px wide or less) */
+#credMini{font-size:10.5px;color:var(--ink-2);margin-top:3px}
 #credMini a{color:inherit;text-underline-offset:2px}
 #credMini button{border:0;background:none;color:inherit;font:inherit;padding:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer;
   position:relative}
@@ -137,37 +160,28 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
 #credFull{margin-top:4px;line-height:1.4}
 #credFull a{color:inherit}
 #fail{position:fixed;inset:0;display:grid;place-items:center;padding:16px;text-align:center;color:var(--ink-2)}
-/* pc-jcia.12: the language switch, small, above the title on a wide screen and under Controls on a phone; the two buttons keep one
-   width in both languages */
-/* round 1 (review F3): pinned in the head's top row, level with the hide button, so a title of one or two lines never moves it; the
-   title keeps its width (and so its line breaks) and starts under the row */
-#langSw{display:inline-flex;width:max-content;position:absolute;left:0;top:0;margin:0}
-.panel h1{margin-top:32px}
+/* pc-jcia.12: the language switch; the two buttons keep one width in both languages */
+#langSw{width:max-content}
 #langSw button{flex:none;font:500 11px/1 var(--f-body);padding:5px 9px}
 #langSw button[lang="en"]{font-family:var(--f-mono)}
 /* in Korean, the condensed Latin display face gives way to the Korean body face (its capitals and tracking are for Latin) */
-html[lang="ko"] .panel h1,html[lang="ko"] .ghead,html[lang="ko"] .grp>label,html[lang="ko"] #cue,html[lang="ko"] .titleblock .big,
+html[lang="ko"] #pTitle h1,html[lang="ko"] .dhead,html[lang="ko"] .dsub,html[lang="ko"] #cue,html[lang="ko"] .titleblock .big,
 html[lang="ko"] .titleblock .k,.lbl.ko b{font-family:var(--f-body);letter-spacing:.02em;text-transform:none}
-html[lang="ko"] .panel h1{font-weight:600;line-height:1.15}
+html[lang="ko"] #pTitle h1{font-weight:600;line-height:1.15}
 html[lang="ko"] .titleblock .big{font-weight:600}
-html[lang="ko"] .ghead output{font-family:var(--f-mono);letter-spacing:0}
+html[lang="ko"] .dsub output{font-family:var(--f-mono);letter-spacing:0}
 html[lang="ko"] body{word-break:keep-all}
 
 @media (max-width:720px){
-  .panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:58%;border-left:0;border-right:0;border-bottom:0;
-    padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px))}
-  .panel.collapsed>.grp{display:none}
-  #toggle{display:inline-flex;position:absolute;right:16px;top:12px}
-  .panel h1,.panel .sub{padding-right:104px}
-  #hidePanel{display:none}
+  #bar{left:0;right:0;bottom:0;border-left:0;border-right:0;border-bottom:0;
+    padding:0 max(4px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-left,0px))}
+  #bar button{flex:1;height:58px}
+  #bar button[aria-pressed="true"]{background:transparent;color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--ink)}
+  #drawer{left:0;right:0;bottom:calc(59px + env(safe-area-inset-bottom,0px));max-height:52%;border-left:0;border-right:0;border-bottom:0;border-radius:12px 12px 0 0}
+  #keyMap{max-height:min(230px,30vh);width:auto;max-width:100%;margin:0 auto}
+  body.dOpen #pTitle{display:none}
   .titleblock{display:none}
-  /* pc-jcia.7: the title block (and its credits) is hidden here, so the panel's head carries a short credit; Credits opens the full set */
-  #credMini{display:block}
-  /* pc-jcia.12: under the Controls button, in the column the title keeps free for it; the head is at least that tall */
-  #langSw{position:absolute;left:auto;right:16px;top:46px;margin:0}
-  .panel h1{margin-top:0}
-  .panel>div:first-child{min-height:72px}
-  .card{top:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));right:16px;left:16px;width:auto}
+  .card{top:auto;bottom:calc(72px + env(safe-area-inset-bottom,0px));right:16px;left:16px;width:auto}
 }
 @media (prefers-reduced-motion:reduce){.lbl{transition:none}}
 </style>
@@ -180,33 +194,90 @@ html[lang="ko"] body{word-break:keep-all}
 <div id="cue" role="status" hidden><i></i><i></i><span id="cueT"></span></div>
 <div id="tip" hidden></div>
 
-<button class="btn" id="showPanel" aria-controls="panel" title="Show controls (H)" data-i18n="showPanel" data-i18n-title="showPanelT">☰ Controls</button>
-<div id="vigMenu">
-  <button class="btn" id="vigBtn" aria-expanded="false" aria-controls="vigs" title="Close-up views (2–9, − and =, 0 for the whole sheet)"><span id="vigCur" data-i18n="closeups">Close-ups</span> ▾</button>
-  <div class="vigs" id="vigs" hidden></div>
+<!-- pc-uqy0 (MiKo 2026-11-30, the approved controls prototype): a tool bar of six drawers (Place, Look, Season, Floors, Street, More), a
+     key map of the sheets in Place; on a phone the bar sits at the bottom and the title at the top left -->
+<div id="pTitle">
+  <h1 id="h1Title">Cheonggye Plaza &amp; Seoul Plaza</h1>
+  <div class="sub"><span id="subTxt">서울광장 · City Hall, Deoksugung and the head of Cheonggyecheon, Jung-gu</span></div>
+  <div id="credMini"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" data-i18n="osm">© OpenStreetMap contributors</a> · <button id="credBtn" aria-expanded="false" aria-controls="credFull" data-i18n="credits">Credits</button><div id="credFull" hidden></div></div>
 </div>
-<aside class="panel" id="panel">
-  <div style="position:relative">
-    <button class="btn" id="hidePanel" aria-controls="panel" title="Hide controls (H)" aria-label="Hide controls" data-i18n-title="hidePanelT" data-i18n-aria="hidePanelA">✕</button>
-    <h1 id="h1Title">Cheonggye Plaza &amp; Seoul Plaza</h1>
-    <div class="sub"><span id="subTxt">서울광장 · City Hall, Deoksugung and the head of Cheonggyecheon, Jung-gu</span></div>
-    <div id="credMini"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" data-i18n="osm">© OpenStreetMap contributors</a> · <button id="credBtn" aria-expanded="false" aria-controls="credFull" data-i18n="credits">Credits</button><div id="credFull" hidden></div></div>
-    <!-- pc-jcia.12: the language switch; each button names its language in that language, so the switch reads the same in both -->
-    <div class="seg" id="langSw" role="group" aria-label="Language · 언어"><button data-v="en" lang="en">EN</button><button data-v="ko" lang="ko">한국어</button></div>
-    <button class="btn" id="toggle" aria-expanded="true" data-i18n="toggle">Controls</button>
-  </div>
+<button class="btn" id="showPanel" aria-controls="bar" title="Show controls (H)" data-i18n="showPanel" data-i18n-title="showPanelT">☰ Controls</button>
+<nav id="bar" aria-label="Controls" data-i18n-aria="barA">
+  <button data-k="place" aria-pressed="false" aria-controls="drawer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5l5-2 4 2 5-2v12l-5 2-4-2-5 2z"/><path d="M8 3v12M12 5v12"/></svg><span data-i18n="dPlace">Place</span></button>
+  <button data-k="look" aria-pressed="false" aria-controls="drawer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17l2-5 9-9 3 3-9 9z"/><path d="M12 5l3 3"/></svg><span data-i18n="dLook">Look</span></button>
+  <button data-k="season" aria-pressed="false" aria-controls="drawer"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"/></svg><span data-i18n="dSeason">Season</span></button>
+  <button data-k="floors" aria-pressed="false" aria-controls="drawer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16h12M4 12h12M4 8h12M6 4h8"/></svg><span data-i18n="dFloors">Floors</span></button>
+  <button data-k="street" aria-pressed="false" aria-controls="drawer"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="5" r="1.8"/><path d="M10 7v5M7 9.5h6M10 12l-2.5 5M10 12l2.5 5"/></svg><span data-i18n="dStreet">Street</span></button>
+  <button data-k="more" aria-pressed="false" aria-controls="drawer"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="10" r="1"/><circle cx="10" cy="10" r="1"/><circle cx="15" cy="10" r="1"/></svg><span data-i18n="dMore">More</span></button>
+</nav>
+<div id="drawer" role="dialog" aria-label="Controls" data-i18n-aria="barA" hidden>
 
-  <div class="grp" id="sheetsGrp" hidden>
-    <div class="ghead" data-i18n="sheets">Sheets</div>
-    <div class="seg" id="sheets"></div>
-    <div class="seg" id="sheetsN" style="margin-top:6px"><button data-v="1" data-i18n="sheet1">1 sheet</button><button data-v="2" data-i18n="sheet2">2 sheets</button><button data-v="all">All</button></div>
-    <div class="hint" id="sheetsHint"></div>
-    <div class="hint" id="sheetsOpen" hidden></div>
-    <div class="hint" id="sheetsDrop" hidden></div>
-  </div>
+  <section class="dsec" data-k="place" hidden>
+    <div class="dhead"><span data-i18n="dPlace">Place</span><button class="dx" aria-label="Close" data-i18n-aria="closeA">×</button></div>
+    <div id="sheetsGrp" hidden>
+      <svg id="keyMap" role="group" aria-label="Map of the sheets" data-i18n-aria="keyMapA"></svg>
+      <div class="hint" id="keyCap"></div>
+      <div class="seg" id="sheets" hidden></div>
+      <div class="seg" id="sheetsN"><button data-v="1" data-i18n="sheet1">1 sheet</button><button data-v="2" data-i18n="sheet2">2 sheets</button><button data-v="all">All</button></div>
+      <div class="hint" id="sheetsHint"></div>
+      <div class="hint" id="sheetsOpen" hidden></div>
+      <div class="hint" id="sheetsDrop" hidden></div>
+    </div>
+    <div id="vigMenu">
+      <div class="dsub" id="vigBtn" title="Close-up views (2–9, − and =, 0 for the whole sheet)"><span id="vigCur" data-i18n="closeups">Close-ups</span></div>
+      <div class="vigs" id="vigs"></div>
+    </div>
+  </section>
 
-  <div class="grp">
-    <div class="ghead" data-i18n="view">View</div>
+  <section class="dsec" data-k="look" hidden>
+    <div class="dhead"><span data-i18n="dLook">Look</span><button class="dx" aria-label="Close" data-i18n-aria="closeA">×</button></div>
+    <div class="seg" id="style">
+      <button data-v="blueprint" data-i18n="blueprint">Blueprint</button><button data-v="graphite" data-i18n="graphite">Graphite</button><button data-v="cyanotype" data-i18n="cyanotype">Cyanotype</button><button data-v="night" data-i18n="night">Night</button>
+    </div>
+    <div class="dsub" data-i18n="colour">Colour</div>
+    <div class="seg" id="colour">
+      <button data-v="0" data-i18n="lineOnly">Line only</button><button data-v="1" data-i18n="byFloor">By floor</button><button data-v="2" data-i18n="byHeight">By height</button>
+    </div>
+    <div class="legend" id="legend" hidden></div>
+    <!-- a switch for each two-way choice; its segment stays the state and keeps its handler (segSw) -->
+    <label class="sw" id="paperSw"><span data-i18n="graphPaper">Graph paper</span><input type="checkbox" role="switch"></label>
+    <div class="seg" id="paper" hidden><button data-v="1" data-i18n="graphPaper">Graph paper</button><button data-v="0" data-i18n="cleanPaper">Clean paper</button></div>
+  </section>
+
+  <section class="dsec" id="sunGrp" data-k="season" hidden>
+    <div class="dhead"><span data-i18n="dSeasonH">Season and time</span><button class="dx" aria-label="Close" data-i18n-aria="closeA">×</button></div>
+    <label class="dsub" for="sunT"><span data-i18n="sun">Sun</span> <output id="sunOut">—</output></label>
+    <div id="sunCtl"><input type="range" id="sunT" min="6" max="18" value="12" step="0.0166667">
+    <div class="seg" id="sunDate" style="margin-top:6px"><button data-v="today" data-i18n="today">Today</button><button data-v="0320" title="Spring (sun of 20 March)" data-i18n="spring" data-i18n-title="springT">Spring</button><button data-v="0621" title="Summer (sun of 21 June)" data-i18n="summer" data-i18n-title="summerT">Summer</button><button data-v="0923" title="Autumn (sun of 23 September)" data-i18n="autumn" data-i18n-title="autumnT">Autumn</button><button data-v="1221" title="Winter (sun of 21 December)" data-i18n="winter" data-i18n-title="winterT">Winter</button></div>
+    <div class="row" style="margin-top:6px"><button class="btn" id="sunPlay" aria-pressed="false">▶ Play day</button><button class="btn" id="sunNow" data-i18n="now">Now</button></div></div>
+    <label class="sw" id="wxSw" title="Weather that fits the season: snow in winter, light rain in summer and autumn, haze in spring" data-i18n-title="wxT"><span data-i18n="weather">Weather</span><input type="checkbox" role="switch"></label>
+    <div class="seg" id="wxSeg" hidden><button data-v="off" data-i18n="wxOff">Weather off</button><button data-v="on" data-i18n="wxOn">Weather on</button></div>
+    <label class="sw" id="sunShadSw"><span data-i18n="shadows">Shadows</span><input type="checkbox" role="switch"></label>
+    <div class="seg" id="sunShad" hidden><button data-v="on" data-i18n="shadOn">Shadows on</button><button data-v="off" data-i18n="shadOff">Shadows off</button></div>
+    <label class="sw" id="saccSw" title="Blossom, leaves and other seasonal marks in the season's own colour" data-i18n-title="saccT"><span data-i18n="sacc">Seasonal ink</span><input type="checkbox" role="switch" id="sacc" checked></label>
+  </section>
+
+  <section class="dsec" data-k="floors" hidden>
+    <div class="dhead"><span data-i18n="dFloors">Floors</span><button class="dx" aria-label="Close" data-i18n-aria="closeA">×</button></div>
+    <label class="dsub" for="cut"><span data-i18n="floorsShown">Floors shown</span> <output id="cutOut">All</output></label>
+    <input type="range" id="cut" min="1" max="37" value="37" step="1">
+    <label class="dsub" for="gap"><span data-i18n="sepFloors">Separate floors</span> <output id="gapOut">0 m</output></label>
+    <input type="range" id="gap" min="0" max="4" value="0" step="0.25">
+    <div class="seg" id="scope"><button data-v="all" data-i18n="sliceAll">Slice all</button><button data-v="sel" data-i18n="sliceSel">Selected only</button></div>
+    <label class="sw"><span data-i18n="floorLines">All floor lines</span><input type="checkbox" role="switch" id="floorLines"></label>
+  </section>
+
+  <section class="dsec" data-k="street" hidden>
+    <div class="dhead"><span data-i18n="street">Street life</span><button class="dx" aria-label="Close" data-i18n-aria="closeA">×</button></div>
+    <label class="sw"><span data-i18n="cars">Cars &amp; buses</span><input type="checkbox" role="switch" id="cars" checked></label>
+    <label class="sw"><span data-i18n="people">People</span><input type="checkbox" role="switch" id="people" checked></label>
+    <label class="sw"><span data-i18n="trees">Trees</span><input type="checkbox" role="switch" id="trees" checked></label>
+    <label class="sw"><span data-i18n="labels">Labels</span><input type="checkbox" role="switch" id="labelsOn" checked></label>
+  </section>
+
+  <section class="dsec" data-k="more" hidden>
+    <div class="dhead"><span data-i18n="dMore">More</span><button class="dx" aria-label="Close" data-i18n-aria="closeA">×</button></div>
+    <div class="dsub" data-i18n="view">View</div>
     <div class="row">
       <button class="btn" id="rotL" title="Rotate left (Q)" data-i18n-title="rotL">⟲ 90°</button>
       <button class="btn" id="rotR" title="Rotate right (E)" data-i18n-title="rotR">90° ⟳</button>
@@ -217,58 +288,20 @@ html[lang="ko"] body{word-break:keep-all}
     <!-- pc-jcia.3: a link to this exact view (the address keeps it); hidden inside a frame, where the host's own address carries it -->
     <div class="row" id="linkRow" hidden><button class="btn" id="copyLink" title="Copy a link that opens this exact view" data-i18n="copyLink" data-i18n-title="copyLinkT">Copy link</button></div>
     <input id="linkOut" readonly hidden aria-label="Link to this view" data-i18n-aria="linkOut" style="width:100%;margin-top:6px;font:inherit;font-size:11px">
-  </div>
-
-  <div class="grp">
-    <div class="ghead" data-i18n="drawing">Drawing</div>
-    <div class="seg" id="style">
-      <button data-v="blueprint" data-i18n="blueprint">Blueprint</button><button data-v="graphite" data-i18n="graphite">Graphite</button><button data-v="cyanotype" data-i18n="cyanotype">Cyanotype</button><button data-v="night" data-i18n="night">Night</button>
-    </div>
-    <div class="seg" id="paper" style="margin-top:6px"><button data-v="1" data-i18n="graphPaper">Graph paper</button><button data-v="0" data-i18n="cleanPaper">Clean paper</button></div>
-    <div id="groundGrp" hidden><div class="seg" id="groundSeg" style="margin-top:6px" title="The ground flat, or at its real heights (Seoul's survey levels)" data-i18n-title="groundT"><button data-v="0" data-i18n="flatGround">Flat ground</button><button data-v="1" data-i18n="realHeights">Real heights</button></div>
+    <div id="groundGrp" hidden><div class="dsub" data-i18n="ground">Ground</div><div class="seg" id="groundSeg" title="The ground flat, or at its real heights (Seoul's survey levels)" data-i18n-title="groundT"><button data-v="0" data-i18n="flatGround">Flat ground</button><button data-v="1" data-i18n="realHeights">Real heights</button></div>
     <div class="hint" id="groundNote" style="margin-top:4px" hidden data-i18n="groundNote">Buildings are drawn as plain blocks, so on steep streets they show a short base downhill or sit into the hill uphill.</div>
     <!-- G4: contour lines with Real heights (off by default) -->
     <div class="seg" id="contSeg" style="margin-top:6px" title="Contour lines: every 2 m faint, every 10 m firmer" data-i18n-title="contT"><button data-v="0" data-i18n="contNo">No contours</button><button data-v="2" data-i18n="contOpen">Open ground</button><button data-v="1" data-i18n="contAll">Everywhere</button></div></div>
-  </div>
-
-  <div class="grp">
-    <div class="ghead" data-i18n="colour">Colour</div>
-    <div class="seg" id="colour">
-      <button data-v="0" data-i18n="lineOnly">Line only</button><button data-v="1" data-i18n="byFloor">By floor</button><button data-v="2" data-i18n="byHeight">By height</button>
-    </div>
-    <div class="checks"><label title="Blossom, leaves and other seasonal marks in the season's own colour" data-i18n-title="saccT"><input type="checkbox" id="sacc" checked> <span data-i18n="sacc">Seasonal ink</span></label></div>
-    <div class="legend" id="legend" hidden></div>
-  </div>
-
-  <div class="grp" id="sunGrp">
-    <label class="ghead" for="sunT"><span data-i18n="sun">Sun</span> <output id="sunOut">—</output></label>
-    <div class="seg" id="sunShad"><button data-v="on" data-i18n="shadOn">Shadows on</button><button data-v="off" data-i18n="shadOff">Shadows off</button></div>
-    <div class="seg" id="wxSeg" style="margin-top:6px" title="Weather that fits the season: snow in winter, light rain in summer and autumn, haze in spring" data-i18n-title="wxT"><button data-v="off" data-i18n="wxOff">Weather off</button><button data-v="on" data-i18n="wxOn">Weather on</button></div>
-    <div id="sunCtl"><input type="range" id="sunT" min="6" max="18" value="12" step="0.0166667">
-    <div class="seg" id="sunDate" style="margin-top:6px"><button data-v="today" data-i18n="today">Today</button><button data-v="0320" title="Spring (sun of 20 March)" data-i18n="spring" data-i18n-title="springT">Spring</button><button data-v="0621" title="Summer (sun of 21 June)" data-i18n="summer" data-i18n-title="summerT">Summer</button><button data-v="0923" title="Autumn (sun of 23 September)" data-i18n="autumn" data-i18n-title="autumnT">Autumn</button><button data-v="1221" title="Winter (sun of 21 December)" data-i18n="winter" data-i18n-title="winterT">Winter</button></div>
-    <div class="row" style="margin-top:6px"><button class="btn" id="sunPlay" aria-pressed="false">▶ Play day</button><button class="btn" id="sunNow" data-i18n="now">Now</button></div></div>
-  </div>
-
-  <div class="grp">
-    <label class="ghead" for="cut"><span data-i18n="floorsShown">Floors shown</span> <output id="cutOut">All</output></label>
-    <input type="range" id="cut" min="1" max="37" value="37" step="1">
-    <label class="ghead" for="gap"><span data-i18n="sepFloors">Separate floors</span> <output id="gapOut">0 m</output></label>
-    <input type="range" id="gap" min="0" max="4" value="0" step="0.25">
-    <div class="seg" id="scope"><button data-v="all" data-i18n="sliceAll">Slice all</button><button data-v="sel" data-i18n="sliceSel">Selected only</button></div>
-    <div class="checks"><label><input type="checkbox" id="floorLines"> <span data-i18n="floorLines">All floor lines</span></label><label><input type="checkbox" id="detail" checked> <span data-i18n="detail">Facade detail</span></label><label><input type="checkbox" id="cons" checked> <span data-i18n="cons">Construction lines</span></label></div>
-  </div>
-
-  <div class="grp">
-    <div class="ghead" data-i18n="street">Street life</div>
-    <div class="checks">
-      <label><input type="checkbox" id="cars" checked> <span data-i18n="cars">Cars &amp; buses</span></label>
-      <label><input type="checkbox" id="people" checked> <span data-i18n="people">People</span></label>
-      <label><input type="checkbox" id="trees" checked> <span data-i18n="trees">Trees</span></label>
-      <label><input type="checkbox" id="labelsOn" checked> <span data-i18n="labels">Labels</span></label>
-    </div>
+    <div class="dsub" data-i18n="tools">Drawing tools</div>
+    <label class="sw"><span data-i18n="detail">Facade detail</span><input type="checkbox" role="switch" id="detail" checked></label>
+    <label class="sw"><span data-i18n="cons">Construction lines</span><input type="checkbox" role="switch" id="cons" checked></label>
+    <div class="dsub" data-i18n="lang">Language</div>
+    <!-- pc-jcia.12: the language switch; each button names its language in that language, so the switch reads the same in both -->
+    <div class="seg" id="langSw" role="group" aria-label="Language · 언어"><button data-v="en" lang="en">EN</button><button data-v="ko" lang="ko">한국어</button></div>
+    <div class="dsub" data-i18n="helpH">How to move around</div>
     <div class="hint" data-i18n="help">Drag to pan, scroll or pinch to zoom, click a building to inspect it, double-click a landmark for its close-up. 2–9, − and = open the close-ups and 0 the whole sheet, Q / E rotate, [ and ] step floors, H hides this panel.</div>
-  </div>
-</aside>
+  </section>
+</div>
 
 <div class="titleblock" id="titleblock">
   <div class="big"><button class="btn" id="hideTb" aria-controls="titleblock" title="Hide sheet info" aria-label="Hide sheet info" data-i18n-title="hideTb" data-i18n-aria="hideTb">✕</button><span id="tbTitle">Cheonggye Plaza &amp; Seoul Plaza</span><small id="tbSmall">청계광장 · 서울광장 · 중구</small></div>
@@ -356,6 +389,24 @@ const STR={
   byFloor:{en:'By floor', ko:'층수별'},
   byHeight:{en:'By height', ko:'높이별'},
   sacc:{en:'Seasonal ink', ko:'계절 색'},
+  // pc-uqy0: the tool bar and its drawers (words from the approved prototype)
+  dPlace:{en:'Place', ko:'장소'},
+  dLook:{en:'Look', ko:'그림'},
+  dSeason:{en:'Season', ko:'계절'},
+  dSeasonH:{en:'Season and time', ko:'계절과 시간'},
+  dFloors:{en:'Floors', ko:'층'},
+  dStreet:{en:'Street', ko:'거리'},
+  dMore:{en:'More', ko:'더보기'},
+  barA:{en:'Controls', ko:'메뉴'},
+  closeA:{en:'Close', ko:'닫기'},
+  keyMapA:{en:'Map of the sheets', ko:'도면 지도'},
+  keyCap:{en:'Tap a sheet to open it', ko:'도면을 눌러 열기'},
+  weather:{en:'Weather', ko:'날씨'},
+  shadows:{en:'Shadows', ko:'그림자'},
+  ground:{en:'Ground', ko:'지면'},
+  tools:{en:'Drawing tools', ko:'그리기 도구'},
+  lang:{en:'Language', ko:'언어'},
+  helpH:{en:'How to move around', ko:'조작 방법'},
   saccT:{en:'Blossom, leaves and other seasonal marks in the season\'s own colour', ko:'꽃, 잎 같은 계절의 표시를 그 계절의 색으로'},
   // Sun
   sun:{en:'Sun', ko:'해'},
@@ -570,6 +621,8 @@ const hashNo=()=>hashView(decodeURIComponent((location.hash||'').slice(1))).no;
 // style and season
 let VH=hashView(decodeURIComponent((location.hash||'').slice(1))), VH0=VH.v, VHP=VH0;
 const TILES=[{"no": "B-01", "name": "Gyeongbokgung", "area": "n1", "js": "tiles/B-01.js", "mass": "tiles/B-01.mass.js", "nb": ["B-02", "B-04"]}, {"no": "B-02", "name": "Bukchon & Anguk", "area": "n2", "js": "tiles/B-02.js", "mass": "tiles/B-02.mass.js", "nb": ["B-01", "B-03", "B-04", "B-05"]}, {"no": "B-03", "name": "Changdeokgung", "area": "n3", "js": "tiles/B-03.js", "mass": "tiles/B-03.mass.js", "nb": ["B-02", "B-05", "B-13"]}, {"no": "B-04", "name": "Gwanghwamun Square", "area": "m1", "js": "tiles/B-04.js", "mass": "tiles/B-04.mass.js", "nb": ["B-01", "B-02", "B-05", "B-07", "B-08", "B-11", "B-15"]}, {"no": "B-05", "name": "Insadong, Ikseon & Jongmyo", "area": "m2", "js": "tiles/B-05.js", "mass": "tiles/B-05.mass.js", "nb": ["B-02", "B-03", "B-04", "B-08", "B-12", "B-13"]}, {"no": "B-06", "name": "Sungnyemun & Namdaemun", "area": "s0", "js": "tiles/B-06.js", "mass": "tiles/B-06.mass.js", "nb": ["B-07", "B-09", "B-11", "B-17"]}, {"no": "B-07", "name": "Cheonggye Plaza & Seoul Plaza", "area": "s1", "js": "tiles/B-07.js", "mass": "tiles/B-07.mass.js", "nb": ["B-04", "B-06", "B-08", "B-09", "B-11"]}, {"no": "B-08", "name": "Cheonggyecheon, Jonggak to Seun", "area": "s2", "js": "tiles/B-08.js", "mass": "tiles/B-08.mass.js", "nb": ["B-04", "B-05", "B-07", "B-09", "B-10", "B-12"]}, {"no": "B-09", "name": "Myeongdong", "area": "s3", "js": "tiles/B-09.js", "mass": "tiles/B-09.mass.js", "nb": ["B-06", "B-07", "B-08", "B-10", "B-16"]}, {"no": "B-10", "name": "East Myeongdong", "area": "s4", "js": "tiles/B-10.js", "mass": "tiles/B-10.mass.js", "nb": ["B-08", "B-09", "B-16"]}, {"no": "B-11", "name": "Jeongdong & Seosomun", "area": "w1", "js": "tiles/B-11.js", "mass": "tiles/B-11.mass.js", "nb": ["B-04", "B-06", "B-07", "B-15", "B-17"]}, {"no": "B-12", "name": "East to Dongdaemun", "area": "e1", "js": "tiles/B-12.js", "mass": "tiles/B-12.mass.js", "nb": ["B-05", "B-08", "B-13", "B-14"]}, {"no": "B-13", "name": "Changgyeonggung and SNU Hospital", "area": "n4", "js": "tiles/B-13.js", "mass": "tiles/B-13.mass.js", "nb": ["B-03", "B-05", "B-12", "B-14"]}, {"no": "B-14", "name": "Daehak-ro and Naksan", "area": "a14", "js": "tiles/B-14.js", "mass": "tiles/B-14.mass.js", "nb": ["B-12", "B-13"]}, {"no": "B-15", "name": "Gyeonghuigung and Museum of History", "area": "a15", "js": "tiles/B-15.js", "mass": "tiles/B-15.mass.js", "nb": ["B-04", "B-11"]}, {"no": "B-16", "name": "Namsangol Hanok Village and Pildong", "area": "a16", "js": "tiles/B-16.js", "mass": "tiles/B-16.mass.js", "nb": ["B-09", "B-10"]}, {"no": "B-17", "name": "Seoul Station and Seoullo 7017", "area": "a17", "js": "tiles/B-17.js", "mass": "tiles/B-17.mass.js", "nb": ["B-06", "B-11"]}];
+// pc-uqy0: the key map of the sheets in the Place drawer, from tools/keymap.py (rerun it when a sheet is added)
+const KEYMAP={"h":281.3,"p":[{"no":"B-01","name":"Gyeongbokgung","d":"M97.7 31.8 L97.7 31.9 L96.8 32.5 L96.8 33.4 L100.3 38.4 L101.2 38.7 L101.1 39.4 L101.4 39.8 L101.4 40.3 L101.7 40.6 L102.1 42.5 L102.1 43.5 L102.3 46.0 L101.8 46.3 L101.8 46.9 L101.6 50.6 L101.7 52.5 L101.3 54.6 L100.1 58.7 L98.2 66.0 L98.0 67.5 L97.6 75.0 L97.5 77.6 L98.0 89.1 L98.0 89.8 L97.3 89.9 L95.4 90.2 L94.9 90.1 L94.1 89.7 L88.0 90.2 L84.3 92.1 L82.5 93.9 L82.2 94.7 L79.1 94.7 L78.8 94.3 L72.9 90.7 L66.4 89.9 L65.6 90.1 L64.8 90.0 L64.6 90.1 L64.4 86.7 L63.2 78.9 L62.2 67.9 L62.1 65.8 L61.3 57.4 L61.2 46.6 L61.1 37.2 L60.7 35.1 L60.1 33.8 L58.7 33.5 L59.0 32.1 L63.0 33.0 L72.5 31.6 L76.7 31.4 L82.5 31.8 L95.4 33.8 L96.0 33.1 L96.1 31.9 L96.4 31.0 L97.3 30.9 L97.7 31.1 Z","cx":80.7,"cy":60.7},{"no":"B-02","name":"Bukchon & Anguk","d":"M130.8 35.8 L130.5 41.3 L130.4 43.4 L130.5 45.5 L130.4 47.9 L130.5 50.8 L130.0 59.5 L130.0 64.4 L130.8 66.5 L131.2 67.7 L131.1 67.8 L133.4 75.0 L134.0 76.4 L135.4 79.5 L136.6 82.4 L135.4 83.2 L127.3 88.1 L124.7 89.3 L121.3 91.3 L120.2 91.8 L119.8 92.0 L119.0 92.0 L118.4 92.2 L117.8 92.2 L116.8 92.3 L115.6 92.2 L114.4 91.9 L112.9 91.6 L105.2 90.3 L104.7 90.4 L103.3 90.2 L100.3 89.8 L98.4 89.8 L98.0 89.8 L98.0 89.1 L97.5 77.6 L97.6 75.0 L98.0 67.5 L98.2 66.0 L100.1 58.7 L101.3 54.6 L101.7 52.5 L101.6 50.6 L101.8 46.9 L101.8 46.3 L102.3 46.0 L102.1 43.5 L102.1 42.5 L101.7 40.6 L101.4 40.3 L101.4 39.8 L101.1 39.4 L101.2 38.7 L100.3 38.4 L96.8 33.4 L96.8 32.5 L97.7 31.9 L97.7 31.8 L98.1 31.7 L98.4 31.7 L100.5 31.7 L101.3 31.6 L102.2 31.7 L105.3 31.9 L111.0 32.7 L111.2 32.6 L111.3 32.2 L112.5 32.3 L114.3 31.4 L114.9 31.4 L115.5 30.9 L115.7 30.8 L117.1 30.9 L117.7 31.0 L118.5 31.1 L119.2 31.1 L120.6 31.1 L123.2 31.2 L123.8 30.8 L124.6 30.0 L124.6 29.9 L126.5 29.7 L127.6 29.8 L128.3 29.8 L129.5 30.1 L129.6 30.9 L130.7 30.9 L130.7 31.3 L130.8 34.9 L130.8 35.5 Z","cx":115.4,"cy":61.9},{"no":"B-03","name":"Changdeokgung","d":"M184.0 77.5 L178.8 77.9 L174.0 77.9 L173.9 77.8 L173.9 77.5 L173.8 77.4 L173.7 77.3 L171.4 77.2 L169.5 77.3 L167.5 77.4 L165.0 77.9 L164.8 77.9 L164.4 78.0 L164.3 78.0 L164.1 77.9 L163.5 78.2 L163.0 78.4 L162.7 78.4 L162.0 78.5 L161.4 78.6 L161.4 78.9 L154.8 78.2 L154.0 78.1 L146.7 78.2 L144.2 78.6 L140.5 80.1 L137.0 82.1 L136.6 82.4 L135.4 79.5 L134.0 76.4 L133.4 75.0 L131.1 67.8 L131.2 67.7 L130.8 66.5 L130.0 64.4 L130.0 59.5 L130.5 50.8 L130.4 47.9 L130.5 45.5 L130.4 43.4 L130.5 41.3 L130.8 35.8 L130.8 35.5 L130.8 34.9 L131.8 35.0 L134.1 35.5 L135.8 36.0 L136.5 36.2 L137.7 36.6 L138.9 36.9 L141.1 37.1 L146.5 37.2 L148.3 37.2 L149.0 37.3 L149.8 37.4 L150.5 37.6 L150.9 37.7 L151.4 37.9 L151.9 38.1 L152.4 38.1 L153.7 38.1 L154.0 38.1 L154.7 38.0 L155.6 38.0 L155.7 38.0 L156.0 38.1 L156.2 38.2 L157.1 40.0 L180.0 40.0 L183.4 47.0 L181.6 51.1 L181.8 54.0 L178.5 61.2 L179.6 65.6 L182.0 67.8 L182.6 68.9 L183.6 69.0 L183.7 71.1 L184.4 71.3 L182.6 76.5 Z","cx":155.5,"cy":58.3},{"no":"B-04","name":"Gwanghwamun Square","d":"M64.6 90.1 L64.8 90.0 L65.6 90.1 L66.4 89.9 L72.9 90.7 L78.8 94.3 L79.1 94.7 L82.2 94.7 L82.5 93.9 L84.3 92.1 L88.0 90.2 L94.1 89.7 L94.9 90.1 L95.4 90.2 L97.3 89.9 L98.0 89.8 L98.4 89.8 L100.3 89.8 L103.3 90.2 L104.7 90.4 L105.2 90.3 L112.9 91.6 L114.4 91.9 L114.3 93.6 L113.4 94.5 L115.5 96.6 L116.4 107.2 L116.3 108.8 L116.4 112.8 L116.7 114.9 L116.7 120.1 L117.0 120.9 L117.0 122.2 L116.0 124.8 L115.4 131.8 L115.4 132.9 L116.3 135.7 L115.2 136.1 L114.2 135.8 L111.9 135.6 L110.3 135.0 L109.5 135.1 L109.0 135.3 L105.9 135.3 L104.6 134.9 L99.4 135.2 L98.9 135.3 L95.6 135.5 L92.4 135.4 L90.3 135.3 L89.2 135.0 L84.4 134.9 L83.1 134.8 L80.7 135.6 L80.0 135.8 L74.7 135.8 L73.3 135.2 L72.8 135.1 L72.1 135.1 L70.6 136.1 L68.6 136.2 L66.3 135.6 L65.9 135.6 L55.1 135.6 L54.7 135.6 L54.5 135.2 L54.5 132.9 L54.9 131.7 L54.9 128.8 L54.7 126.4 L54.8 123.8 L55.0 123.1 L55.2 122.0 L55.3 121.5 L55.4 121.0 L55.4 120.5 L55.3 118.6 L54.9 116.5 L55.2 111.1 L55.4 104.9 L55.3 93.7 L55.1 92.1 L54.3 91.8 L55.0 89.8 L54.9 89.2 L55.6 89.3 L57.5 90.1 L59.6 90.3 L61.6 90.8 L63.5 90.7 Z","cx":85.5,"cy":113.3},{"no":"B-05","name":"Insadong, Ikseon & Jongmyo","d":"M196.8 131.4 L192.6 131.8 L192.2 132.1 L187.4 132.1 L187.1 131.8 L186.5 131.8 L185.7 131.9 L184.0 132.4 L178.2 132.5 L174.8 132.8 L171.6 132.9 L166.2 133.3 L162.0 133.8 L157.4 134.1 L153.5 134.5 L150.3 134.7 L146.5 134.7 L146.2 134.6 L145.4 134.6 L144.8 134.5 L144.3 134.4 L140.5 134.8 L128.5 134.7 L123.2 134.6 L120.2 134.6 L117.8 135.4 L117.2 135.4 L116.3 135.7 L115.4 132.9 L115.4 131.8 L116.0 124.8 L117.0 122.2 L117.0 120.9 L116.7 120.1 L116.7 114.9 L116.4 112.8 L116.3 108.8 L116.4 107.2 L115.5 96.6 L113.4 94.5 L114.3 93.6 L114.4 91.9 L115.6 92.2 L116.8 92.3 L117.8 92.2 L118.4 92.2 L119.0 92.0 L119.8 92.0 L120.2 91.8 L121.3 91.3 L124.7 89.3 L127.3 88.1 L135.4 83.2 L136.6 82.4 L137.0 82.1 L140.5 80.1 L144.2 78.6 L146.7 78.2 L154.0 78.1 L154.8 78.2 L161.4 78.9 L161.4 78.6 L162.0 78.5 L162.7 78.4 L163.0 78.4 L163.5 78.2 L164.1 77.9 L164.3 78.0 L164.4 78.0 L164.8 77.9 L165.0 77.9 L167.5 77.4 L169.5 77.3 L171.4 77.2 L173.7 77.3 L173.8 77.4 L173.9 77.5 L173.9 77.8 L174.0 77.9 L178.8 77.9 L184.0 77.5 L195.0 85.4 L194.1 88.5 L193.6 88.2 L193.3 88.6 L193.3 88.9 L193.1 89.2 L193.4 92.3 L193.3 92.8 L193.4 94.2 L193.6 94.9 L193.8 95.7 L194.2 96.7 L195.7 100.4 L197.4 108.1 L197.8 109.6 L198.5 111.8 L198.8 114.2 L198.2 116.1 L196.8 118.8 L196.6 119.6 L196.4 120.4 L196.3 123.3 L196.5 129.1 L196.6 130.4 L196.7 130.4 Z","cx":156.9,"cy":107.5},{"no":"B-06","name":"Sungnyemun & Namdaemun","d":"M112.7 184.4 L110.1 184.0 L110.5 182.7 L110.5 182.3 L110.1 181.9 L109.4 181.6 L108.6 181.4 L105.8 180.6 L104.6 180.2 L103.8 180.1 L102.8 180.0 L102.7 180.0 L101.2 180.6 L100.2 180.6 L100.0 180.7 L98.1 180.9 L97.7 180.8 L97.7 181.5 L95.9 181.5 L94.9 180.9 L92.4 181.4 L92.3 182.2 L91.7 182.2 L91.5 181.8 L91.5 181.8 L90.3 182.1 L89.7 182.2 L88.5 182.3 L88.0 182.1 L86.0 181.8 L85.8 182.4 L85.2 182.4 L85.4 181.8 L82.6 181.2 L82.3 180.9 L81.7 180.7 L81.0 180.6 L80.3 180.7 L78.5 181.1 L78.6 182.1 L78.3 183.2 L77.4 184.3 L77.2 186.4 L76.1 190.2 L74.8 193.8 L73.6 197.4 L73.1 200.2 L70.0 205.1 L69.9 205.3 L69.0 206.0 L68.2 206.8 L67.4 207.6 L66.8 208.6 L66.5 209.1 L66.2 209.9 L65.5 212.3 L64.9 212.6 L64.8 212.8 L64.9 213.0 L64.6 213.2 L64.5 213.3 L64.9 214.1 L64.3 215.2 L61.5 219.1 L64.3 221.5 L68.5 223.7 L69.2 223.9 L69.5 223.8 L70.1 223.5 L70.9 223.1 L71.7 222.8 L71.8 223.0 L72.2 222.5 L72.9 222.5 L73.3 223.0 L73.6 222.8 L74.0 222.6 L74.9 222.2 L75.2 222.3 L76.7 222.3 L76.7 220.8 L82.3 220.3 L82.7 220.4 L82.9 220.7 L82.9 221.3 L82.3 225.7 L83.0 225.3 L83.5 224.7 L84.1 224.1 L84.3 223.9 L85.2 223.2 L86.2 222.1 L87.3 220.7 L89.3 218.0 L89.9 217.4 L90.8 216.5 L92.1 215.5 L93.0 214.8 L96.5 212.7 L99.8 211.4 L100.4 210.9 L105.0 208.9 L107.9 207.1 L109.4 205.4 L112.4 204.5 L110.5 201.1 L109.2 199.0 L108.0 195.3 L109.3 193.1 L111.9 187.2 Z","cx":88.3,"cy":201.1},{"no":"B-07","name":"Cheonggye Plaza & Seoul Plaza","d":"M112.7 184.4 L110.1 184.0 L110.5 182.7 L110.5 182.3 L110.1 181.9 L109.4 181.6 L108.6 181.4 L105.8 180.6 L104.6 180.2 L103.8 180.1 L102.8 180.0 L102.7 180.0 L101.2 180.6 L100.2 180.6 L100.0 180.7 L98.1 180.9 L97.7 180.8 L97.7 181.5 L95.9 181.5 L94.9 180.9 L92.4 181.4 L92.3 182.2 L91.7 182.2 L91.5 181.8 L91.5 181.8 L90.3 182.1 L89.7 182.2 L88.5 182.3 L88.0 182.1 L86.0 181.8 L85.8 182.4 L85.2 182.4 L85.4 181.8 L82.6 181.2 L82.3 180.9 L81.7 180.7 L81.0 180.6 L80.3 180.7 L78.5 181.1 L77.5 181.4 L75.4 182.2 L75.0 182.5 L73.3 183.2 L72.4 183.7 L72.0 184.0 L71.3 184.4 L69.8 185.7 L67.7 186.8 L65.6 187.4 L63.8 188.0 L61.2 188.5 L58.0 189.5 L57.5 187.1 L57.0 183.4 L56.5 173.0 L56.3 172.4 L56.6 171.7 L57.3 171.4 L59.2 170.9 L59.1 170.2 L59.3 169.9 L60.2 169.6 L60.3 163.9 L59.1 155.3 L59.1 153.6 L59.6 152.2 L64.7 144.7 L65.2 142.8 L65.4 140.1 L64.8 139.3 L64.8 139.1 L65.0 138.6 L65.6 138.1 L65.9 135.6 L66.3 135.6 L68.6 136.2 L70.6 136.1 L72.1 135.1 L72.8 135.1 L73.3 135.2 L74.7 135.8 L80.0 135.8 L80.7 135.6 L83.1 134.8 L84.4 134.9 L89.2 135.0 L90.3 135.3 L92.4 135.4 L95.6 135.5 L98.9 135.3 L99.4 135.2 L104.6 134.9 L105.9 135.3 L109.0 135.3 L109.5 135.1 L110.3 135.0 L111.9 135.6 L114.2 135.8 L115.2 136.1 L115.5 136.4 L115.9 137.7 L115.8 139.5 L115.1 141.1 L114.4 142.6 L113.8 144.4 L114.0 150.9 L114.0 156.4 L113.8 159.8 L113.8 162.3 L113.9 163.3 L113.9 164.8 L114.1 165.5 L114.2 166.3 L115.7 166.4 L116.5 166.3 L116.5 166.9 L116.2 169.0 L115.7 172.2 L115.8 172.7 L115.2 176.1 L114.6 178.1 L113.6 179.2 L113.4 179.4 L113.2 179.9 L113.0 180.8 L112.9 181.8 L113.2 182.0 L113.0 182.8 L113.1 183.0 L113.1 183.3 L112.8 183.8 Z","cx":86.7,"cy":160.0},{"no":"B-08","name":"Cheonggyecheon, Jonggak to Seun","d":"M116.5 166.3 L115.7 166.4 L114.2 166.3 L114.1 165.5 L113.9 164.8 L113.9 163.3 L113.8 162.3 L113.8 159.8 L114.0 156.4 L114.0 150.9 L113.8 144.4 L114.4 142.6 L115.1 141.1 L115.8 139.5 L115.9 137.7 L115.5 136.4 L115.2 136.1 L116.3 135.7 L117.2 135.4 L117.8 135.4 L120.2 134.6 L123.2 134.6 L128.5 134.7 L140.5 134.8 L144.3 134.4 L144.8 134.5 L145.4 134.6 L146.2 134.6 L146.5 134.7 L150.3 134.7 L153.5 134.5 L157.4 134.1 L162.0 133.8 L166.2 133.3 L171.6 132.9 L174.8 132.8 L178.2 132.5 L184.0 132.4 L185.7 131.9 L186.5 131.8 L187.1 131.8 L187.4 132.1 L192.2 132.1 L192.6 131.8 L196.8 131.4 L198.2 131.2 L203.4 130.6 L204.6 130.6 L204.9 134.5 L205.4 137.9 L205.5 139.6 L205.5 142.0 L205.5 143.3 L205.6 144.0 L205.5 144.1 L205.7 145.3 L205.8 145.6 L206.1 149.7 L206.2 151.5 L206.5 153.1 L206.6 155.1 L206.5 155.7 L206.6 156.4 L206.5 157.5 L206.4 161.5 L204.8 161.6 L202.7 161.3 L201.9 161.3 L199.3 161.5 L197.5 161.5 L195.7 161.6 L195.3 161.6 L193.4 161.3 L191.2 161.4 L185.6 162.4 L183.0 162.6 L182.2 162.6 L181.7 162.6 L180.9 162.6 L180.1 162.5 L177.7 162.6 L176.2 162.7 L175.6 162.9 L175.5 163.2 L174.3 163.3 L174.1 162.9 L173.6 162.9 L172.8 162.9 L167.6 163.3 L165.0 163.5 L159.7 163.8 L158.3 164.0 L157.0 164.2 L150.9 164.5 L148.5 164.7 L146.1 164.8 L146.0 165.3 L145.7 165.5 L145.5 165.6 L144.3 165.7 L143.9 165.6 L143.6 165.2 L143.6 164.4 L143.5 164.4 L139.6 164.5 L138.3 164.6 L137.3 164.9 L136.5 164.9 L135.2 165.3 L131.3 165.6 L126.1 165.7 L123.7 165.4 L122.4 165.4 L120.3 165.5 L119.8 165.6 L118.6 166.0 L118.0 166.1 Z","cx":159.9,"cy":148.7},{"no":"B-09","name":"Myeongdong","d":"M146.5 166.3 L146.5 168.6 L146.5 170.9 L146.5 172.6 L146.6 173.8 L146.7 174.0 L147.7 177.3 L148.0 178.1 L148.3 179.0 L148.8 179.8 L149.6 181.3 L150.1 182.7 L150.3 183.1 L151.2 184.8 L151.9 186.2 L152.0 186.7 L153.0 188.2 L153.2 188.8 L153.4 189.4 L153.6 190.2 L153.7 190.8 L153.8 191.4 L153.9 193.2 L154.3 196.6 L154.4 198.1 L154.4 198.4 L154.5 198.6 L154.9 199.0 L155.8 199.0 L157.3 198.9 L157.3 201.5 L157.1 201.5 L156.9 201.5 L156.6 201.7 L156.3 202.1 L156.4 202.9 L156.3 203.6 L153.2 204.3 L153.0 204.2 L152.8 203.6 L152.3 202.7 L152.1 202.4 L152.0 202.2 L151.8 202.1 L151.7 202.0 L151.0 202.0 L149.0 203.1 L148.4 203.8 L148.0 203.5 L147.7 203.2 L147.2 203.1 L146.8 203.0 L144.3 202.6 L143.2 202.7 L141.1 203.0 L133.7 204.2 L130.6 204.5 L129.5 204.6 L128.2 204.6 L125.3 204.9 L123.2 205.3 L120.4 205.6 L119.6 205.8 L118.6 206.1 L117.8 206.3 L116.6 206.6 L116.2 203.4 L113.3 203.8 L112.0 203.8 L110.5 201.1 L109.2 199.0 L108.0 195.3 L109.3 193.1 L111.9 187.2 L112.7 184.4 L112.8 183.8 L113.1 183.3 L113.1 183.0 L113.0 182.8 L113.2 182.0 L112.9 181.8 L113.0 180.8 L113.2 179.9 L113.4 179.4 L113.6 179.2 L114.6 178.1 L115.2 176.1 L115.8 172.7 L115.7 172.2 L116.2 169.0 L116.5 166.9 L116.5 166.3 L118.0 166.1 L118.6 166.0 L119.8 165.6 L120.3 165.5 L122.4 165.4 L123.7 165.4 L126.1 165.7 L131.3 165.6 L135.2 165.3 L136.5 164.9 L137.3 164.9 L138.3 164.6 L139.6 164.5 L143.5 164.4 L143.6 164.4 L143.6 165.2 L143.9 165.6 L144.3 165.7 L145.5 165.6 L145.7 165.5 L146.0 165.3 L146.1 164.8 L146.5 164.8 Z","cx":131.7,"cy":186.4},{"no":"B-10","name":"East Myeongdong","d":"M176.0 202.6 L174.5 202.5 L170.1 202.4 L168.6 202.5 L166.2 202.7 L164.9 202.9 L162.4 202.4 L161.2 202.4 L161.1 202.3 L159.7 202.0 L158.8 202.3 L158.2 201.8 L158.0 201.6 L157.3 201.5 L157.3 198.9 L155.8 199.0 L154.9 199.0 L154.5 198.6 L154.4 198.4 L154.4 198.1 L154.3 196.6 L153.9 193.2 L153.8 191.4 L153.7 190.8 L153.6 190.2 L153.4 189.4 L153.2 188.8 L153.0 188.2 L152.0 186.7 L151.9 186.2 L151.2 184.8 L150.3 183.1 L150.1 182.7 L149.6 181.3 L148.8 179.8 L148.3 179.0 L148.0 178.1 L147.7 177.3 L146.7 174.0 L146.6 173.8 L146.5 172.6 L146.5 170.9 L146.5 168.6 L146.5 166.3 L146.5 164.8 L146.1 164.8 L148.5 164.7 L150.9 164.5 L157.0 164.2 L158.3 164.0 L159.7 163.8 L165.0 163.5 L167.6 163.3 L172.8 162.9 L173.6 162.9 L174.1 162.9 L174.3 163.3 L175.5 163.2 L175.6 162.9 L176.2 162.7 L177.7 162.6 L180.1 162.5 L180.9 162.6 L181.7 162.6 L182.2 162.6 L183.0 162.6 L185.6 162.4 L191.2 161.4 L193.4 161.3 L195.3 161.6 L195.7 161.6 L197.5 161.5 L199.3 161.5 L201.9 161.3 L202.7 161.3 L204.8 161.6 L206.4 161.5 L206.5 164.9 L206.6 164.9 L207.7 167.4 L207.7 175.5 L207.7 176.4 L206.4 176.4 L206.4 178.2 L207.3 178.1 L208.2 178.9 L208.3 180.2 L208.3 180.3 L208.2 180.8 L208.2 181.6 L208.1 182.4 L208.1 185.5 L208.7 185.5 L208.7 187.3 L208.4 190.9 L208.4 194.3 L207.7 194.5 L207.1 194.7 L205.1 195.4 L203.9 195.9 L202.4 196.3 L200.6 196.6 L199.1 197.0 L197.9 197.6 L197.4 197.8 L195.6 198.2 L195.4 198.8 L195.1 198.8 L195.1 199.1 L194.6 199.1 L194.4 198.8 L194.2 198.8 L192.4 199.2 L191.7 199.3 L190.6 199.4 L190.1 199.5 L189.3 199.7 L187.6 200.3 L184.6 201.0 L183.9 201.3 L183.1 201.6 L182.2 202.0 L181.4 202.3 L180.6 202.5 L180.0 202.6 L179.9 202.5 L179.4 202.6 L179.4 202.7 L178.5 202.7 L177.4 202.8 L176.5 202.7 L176.0 202.7 Z","cx":178.6,"cy":181.1},{"no":"B-11","name":"Jeongdong & Seosomun","d":"M37.9 191.3 L37.0 189.9 L36.5 189.0 L35.6 187.1 L35.1 186.2 L33.5 183.5 L31.8 180.8 L31.0 179.5 L30.1 177.7 L29.0 176.0 L28.0 174.5 L27.6 173.9 L27.2 173.2 L25.8 170.7 L25.1 169.6 L24.6 168.9 L23.9 165.8 L24.2 163.9 L24.9 163.2 L25.6 162.6 L25.8 162.2 L25.8 161.6 L25.7 161.4 L25.8 161.3 L26.4 160.5 L27.9 158.8 L29.8 156.3 L30.8 155.0 L32.2 153.0 L32.7 152.3 L33.4 151.5 L33.5 151.4 L33.6 151.4 L34.4 150.4 L34.6 150.2 L35.5 149.2 L36.9 147.7 L37.6 147.1 L38.9 145.9 L39.0 145.9 L39.2 145.7 L41.0 144.3 L41.1 144.2 L41.2 144.1 L43.1 142.8 L43.8 142.3 L48.9 137.9 L49.7 137.3 L50.3 136.9 L51.1 136.4 L51.7 136.1 L52.2 135.9 L53.1 135.7 L54.0 135.6 L54.7 135.6 L55.1 135.6 L65.9 135.6 L65.6 138.1 L65.0 138.6 L64.8 139.1 L64.8 139.3 L65.4 140.1 L65.2 142.8 L64.7 144.7 L59.6 152.2 L59.1 153.6 L59.1 155.3 L60.3 163.9 L60.2 169.6 L59.3 169.9 L59.1 170.2 L59.2 170.9 L57.3 171.4 L56.6 171.7 L56.3 172.4 L56.5 173.0 L57.0 183.4 L57.5 187.1 L58.0 189.5 L61.2 188.5 L63.8 188.0 L65.6 187.4 L67.7 186.8 L69.8 185.7 L71.3 184.4 L72.0 184.0 L72.4 183.7 L73.3 183.2 L75.0 182.5 L75.4 182.2 L77.5 181.4 L78.5 181.1 L78.6 182.1 L78.3 183.2 L77.4 184.3 L77.2 186.4 L76.1 190.2 L74.8 193.8 L73.6 197.4 L73.1 200.2 L70.0 205.1 L69.9 205.3 L69.0 206.0 L68.2 206.8 L67.4 207.6 L66.8 208.6 L66.5 209.1 L64.7 209.6 L63.1 209.6 L60.8 209.0 L60.5 208.6 L59.7 209.2 L60.4 210.3 L60.1 210.3 L59.1 210.4 L57.7 210.7 L57.0 210.8 L56.9 210.9 L56.9 210.8 L55.0 211.0 L55.0 211.0 L54.8 211.0 L53.7 211.1 L49.6 211.7 L48.8 209.7 L47.7 207.9 L46.9 206.5 L46.1 205.1 L45.3 203.8 L45.3 203.5 L44.7 203.1 L43.7 201.6 L41.1 197.4 L40.4 196.3 L39.9 195.3 L42.8 194.7 L42.0 192.0 L41.6 192.1 L41.1 192.2 L41.0 191.9 L39.0 191.8 L38.9 191.8 L38.8 191.8 L38.8 191.8 L38.7 191.8 L37.9 191.3 L37.9 191.4 Z","cx":49.9,"cy":174.1},{"no":"B-12","name":"East to Dongdaemun","d":"M196.5 127.0 L196.8 127.0 L196.9 126.9 L197.1 126.9 L197.3 126.9 L197.5 127.0 L198.2 127.0 L202.6 126.5 L203.5 126.1 L204.3 124.6 L204.4 123.5 L207.7 123.5 L207.7 126.0 L207.6 126.2 L207.7 126.5 L208.6 126.4 L209.3 127.5 L210.1 127.5 L210.1 127.5 L217.8 127.0 L219.4 126.9 L221.5 126.6 L221.5 126.6 L221.6 126.6 L221.7 126.6 L223.9 126.5 L225.4 126.3 L227.5 126.3 L229.4 126.1 L229.4 125.5 L230.9 125.5 L230.9 126.1 L237.0 126.0 L237.0 126.0 L247.0 125.7 L248.1 125.7 L250.2 125.5 L251.3 125.4 L255.0 125.4 L256.8 125.3 L258.1 125.3 L258.0 125.1 L258.0 124.9 L258.0 124.8 L258.0 124.6 L258.1 124.4 L258.3 124.3 L258.5 124.3 L258.6 124.2 L258.8 124.2 L259.0 124.3 L259.0 124.6 L259.0 124.6 L259.0 124.8 L259.3 125.1 L259.2 125.4 L259.6 125.4 L259.6 125.4 L259.6 125.4 L260.8 125.4 L262.9 125.4 L264.3 125.4 L264.5 125.4 L264.7 125.4 L265.1 125.4 L267.8 125.4 L268.9 125.1 L269.5 125.1 L269.5 125.0 L269.9 124.9 L270.0 124.8 L270.1 124.8 L270.2 124.4 L270.2 123.8 L270.1 123.8 L269.8 123.6 L269.8 123.5 L269.7 123.5 L269.8 123.2 L269.8 123.2 L269.8 123.1 L269.8 123.0 L269.5 122.6 L269.1 122.6 L269.1 122.7 L268.8 122.2 L268.7 122.2 L268.6 122.1 L268.7 121.9 L268.2 121.7 L268.2 121.7 L268.2 121.6 L268.0 121.1 L268.0 121.1 L268.0 121.1 L270.4 120.2 L273.5 122.1 L276.2 122.1 L276.8 122.6 L278.6 122.1 L279.6 121.9 L279.8 121.8 L280.1 121.8 L282.2 121.2 L284.7 120.5 L288.2 119.6 L291.1 118.7 L291.1 120.9 L291.5 120.9 L292.2 120.8 L292.2 120.9 L292.6 120.9 L292.8 121.4 L292.7 122.0 L292.6 122.1 L292.8 122.4 L292.4 122.5 L292.4 122.8 L292.7 122.8 L292.9 123.3 L292.9 123.3 L293.2 125.3 L293.3 126.3 L293.3 127.4 L293.3 128.6 L293.3 128.9 L293.1 129.0 L293.0 129.2 L292.8 129.4 L292.8 129.6 L292.8 129.8 L293.1 129.8 L293.4 130.2 L293.4 131.9 L293.4 131.9 L293.4 132.8 L293.4 132.8 L293.4 133.2 L293.3 133.5 L293.0 133.7 L292.8 133.7 L292.9 133.9 L293.1 134.0 L293.4 134.0 L293.4 134.7 L292.4 134.8 L292.4 138.5 L292.2 138.5 L292.2 138.7 L291.9 138.9 L291.9 141.4 L292.2 144.4 L292.5 145.9 L292.5 145.9 L292.9 147.6 L293.3 149.5 L293.9 149.6 L293.9 149.6 L296.0 148.9 L296.0 150.8 L295.7 151.4 L296.0 152.5 L294.8 153.9 L294.4 155.6 L294.2 156.4 L293.9 157.7 L293.6 158.5 L293.1 159.5 L292.3 160.6 L291.6 161.4 L290.9 162.2 L290.0 162.9 L289.3 163.4 L288.6 163.8 L287.9 164.2 L286.9 164.6 L285.6 165.0 L284.8 165.2 L284.7 165.2 L284.7 165.2 L282.5 165.8 L281.8 165.9 L280.6 166.0 L280.1 166.1 L279.5 166.4 L279.5 166.4 L278.6 168.8 L278.6 171.2 L276.4 170.4 L276.0 170.1 L275.5 169.8 L274.8 169.5 L274.4 169.1 L274.4 169.1 L273.6 168.8 L273.6 168.8 L272.8 168.7 L272.1 168.4 L271.2 168.3 L270.5 168.1 L268.3 167.2 L267.4 166.9 L267.2 167.8 L262.0 166.0 L261.7 165.6 L261.9 164.9 L261.7 164.9 L260.6 164.6 L259.7 164.2 L259.6 164.2 L259.2 164.2 L259.1 164.2 L258.9 164.3 L258.8 164.3 L258.6 164.3 L258.5 164.3 L258.3 164.2 L258.2 164.1 L258.1 164.0 L256.8 163.7 L255.0 163.3 L253.9 163.1 L253.9 163.3 L253.7 163.3 L253.6 163.2 L253.4 163.1 L253.4 163.1 L253.4 163.0 L252.6 162.8 L250.8 162.5 L250.0 162.5 L249.5 162.4 L248.7 162.1 L248.0 162.0 L247.8 161.9 L247.6 162.0 L247.5 162.0 L247.3 162.0 L247.1 162.0 L247.0 162.0 L247.1 161.5 L246.6 161.4 L246.6 161.4 L243.1 160.6 L243.0 161.1 L242.8 161.1 L242.6 161.0 L242.5 160.9 L242.4 160.7 L242.3 160.8 L241.5 160.6 L240.7 160.6 L240.4 160.6 L240.2 160.5 L239.7 160.3 L238.9 160.1 L238.7 160.0 L238.2 159.6 L237.9 159.5 L237.8 159.4 L237.8 159.4 L236.9 159.3 L236.9 159.3 L235.8 159.2 L235.8 159.2 L235.3 159.1 L235.3 159.5 L235.1 159.5 L235.0 159.5 L234.9 159.4 L234.7 159.3 L234.5 159.4 L233.8 159.4 L233.5 159.4 L233.5 163.5 L231.2 163.5 L231.2 159.7 L230.2 159.7 L228.6 159.8 L227.5 159.9 L227.5 159.9 L227.4 159.9 L227.1 159.9 L224.8 160.1 L221.1 160.3 L220.6 160.3 L220.4 160.4 L220.3 160.3 L220.1 160.3 L219.5 160.3 L219.3 160.4 L219.0 160.4 L218.9 160.4 L218.8 160.4 L218.8 160.3 L217.4 160.3 L217.4 160.3 L217.2 160.4 L216.4 160.4 L214.0 160.7 L212.2 160.8 L211.9 160.9 L211.8 160.9 L211.7 160.8 L211.6 160.9 L211.5 160.9 L211.5 160.9 L210.5 162.1 L206.4 162.1 L206.4 161.5 L206.5 157.5 L206.6 156.4 L206.5 155.7 L206.6 155.1 L206.5 153.1 L206.2 151.5 L206.1 149.7 L205.8 145.6 L205.7 145.3 L205.5 144.1 L205.6 144.0 L205.5 143.3 L205.5 142.0 L205.5 139.6 L205.4 137.9 L204.9 134.5 L204.6 130.6 L203.4 130.6 L198.2 131.2 L196.8 131.4 L196.7 130.4 L196.6 130.4 L196.5 129.1 L196.5 127.1 L196.5 127.0 Z","cx":251.6,"cy":143.7},{"no":"B-13","name":"Changgyeonggung and SNU Hospital","d":"M178.5 61.2 L181.8 54.0 L181.6 51.1 L183.4 47.0 L180.0 40.0 L179.5 35.9 L181.3 33.4 L182.5 31.7 L183.4 28.9 L182.7 18.0 L185.7 22.6 L186.3 23.7 L186.8 24.7 L187.9 26.6 L190.1 29.2 L190.2 29.2 L190.5 29.6 L190.4 29.6 L193.2 32.8 L194.2 34.1 L194.9 35.3 L195.1 36.2 L196.5 39.3 L198.6 38.6 L199.4 39.0 L200.0 39.0 L200.2 39.0 L201.1 39.2 L201.8 39.4 L202.2 39.6 L202.4 39.8 L202.8 40.3 L203.1 40.8 L203.6 41.4 L203.5 41.6 L203.5 41.8 L203.5 41.9 L203.6 42.1 L203.7 42.2 L203.9 42.3 L204.0 42.4 L204.2 42.4 L204.4 42.7 L204.7 42.6 L204.6 42.6 L204.8 42.8 L205.0 42.8 L205.1 42.8 L205.7 42.3 L206.1 42.2 L206.4 41.5 L206.6 41.3 L206.7 41.5 L207.1 40.9 L207.8 40.1 L208.0 40.0 L207.9 40.0 L208.2 39.7 L208.7 39.2 L208.8 39.1 L208.9 38.9 L209.0 38.8 L209.1 38.9 L209.2 38.7 L209.3 38.7 L210.1 37.8 L210.1 37.8 L210.1 37.7 L210.1 37.6 L209.8 37.2 L209.7 37.3 L209.7 37.1 L209.8 36.8 L210.0 36.5 L210.2 36.3 L210.5 36.1 L210.8 36.1 L211.1 36.0 L211.5 36.1 L211.8 36.2 L212.3 36.2 L213.1 37.5 L213.5 38.6 L213.6 39.3 L214.5 38.9 L214.5 38.8 L215.2 38.6 L215.4 38.9 L215.6 38.8 L215.6 38.6 L215.7 38.5 L215.8 38.3 L216.8 37.8 L217.9 37.3 L219.4 36.4 L219.4 36.4 L219.6 36.4 L221.0 35.8 L221.1 35.9 L221.2 35.9 L221.4 35.9 L221.5 35.8 L221.7 35.7 L221.8 35.6 L221.9 35.5 L221.9 35.3 L222.9 34.8 L223.1 34.8 L223.3 34.9 L223.5 34.8 L223.6 34.7 L223.7 34.6 L223.8 34.5 L223.9 34.4 L223.9 34.2 L225.1 33.6 L226.2 33.2 L226.9 33.0 L227.9 37.9 L228.4 40.7 L228.7 42.3 L228.9 43.8 L229.1 47.7 L229.5 52.2 L229.7 54.6 L229.8 58.5 L230.1 62.4 L230.1 66.7 L230.3 68.9 L230.4 71.9 L230.4 71.9 L230.4 72.8 L230.3 75.1 L230.3 75.5 L230.3 75.5 L230.3 77.3 L230.5 83.1 L230.4 84.6 L230.5 84.9 L230.4 84.9 L230.3 87.0 L230.2 88.1 L230.3 88.7 L230.5 89.5 L230.5 90.3 L230.6 90.8 L230.7 91.6 L230.7 91.8 L230.6 91.8 L230.4 93.2 L230.4 94.2 L230.1 96.3 L230.0 100.3 L230.0 104.3 L230.0 105.1 L230.0 105.9 L230.2 107.3 L230.1 107.4 L230.2 107.5 L230.2 108.9 L230.2 109.0 L230.2 109.1 L230.0 109.6 L229.9 109.9 L229.8 110.9 L229.7 111.5 L229.6 111.7 L229.6 112.2 L229.7 113.0 L229.7 113.8 L229.8 114.3 L229.8 114.3 L229.8 115.2 L229.6 116.0 L229.6 116.8 L229.3 118.1 L229.2 119.1 L229.4 125.5 L229.4 126.1 L227.5 126.3 L225.4 126.3 L223.9 126.5 L221.7 126.6 L221.6 126.6 L221.5 126.6 L221.5 126.6 L219.4 126.9 L217.8 127.0 L210.1 127.5 L210.1 127.5 L209.3 127.5 L208.6 126.4 L207.7 126.5 L207.6 126.2 L207.7 126.0 L207.7 123.5 L204.4 123.5 L204.3 124.6 L203.5 126.1 L202.6 126.5 L198.2 127.0 L197.5 127.0 L197.3 126.9 L197.1 126.9 L196.9 126.9 L196.8 127.0 L196.5 127.0 L196.5 127.1 L196.3 123.3 L196.4 120.4 L196.6 119.6 L196.8 118.8 L198.2 116.1 L198.8 114.2 L198.5 111.8 L197.8 109.6 L197.4 108.1 L195.7 100.4 L194.2 96.7 L193.8 95.7 L193.6 94.9 L193.4 94.2 L193.3 92.8 L193.4 92.3 L193.1 89.2 L193.3 88.9 L193.3 88.6 L193.6 88.2 L194.1 88.5 L195.0 85.4 L184.0 77.5 L182.6 76.5 L184.4 71.3 L183.7 71.1 L183.6 69.0 L182.6 68.9 L182.0 67.8 L179.6 65.6 Z","cx":208.1,"cy":76.4},{"no":"B-14","name":"Daehak-ro and Naksan","d":"M274.0 115.3 L274.1 115.3 L274.3 115.3 L274.4 115.4 L274.6 115.5 L274.7 115.7 L274.7 115.8 L274.7 116.0 L274.7 116.2 L275.1 116.7 L275.1 116.8 L275.1 117.1 L275.2 117.2 L275.4 117.8 L275.8 117.8 L276.2 118.7 L276.6 118.6 L276.6 118.8 L276.3 118.9 L276.4 119.5 L276.4 119.5 L276.6 120.0 L276.7 119.9 L276.8 120.2 L276.9 120.6 L276.8 120.7 L276.8 121.7 L276.9 121.7 L276.8 121.8 L276.8 121.8 L276.8 122.6 L276.8 122.6 L276.8 122.6 L276.8 122.6 L276.2 122.1 L273.5 122.1 L270.4 120.2 L268.0 121.1 L268.0 121.1 L268.0 121.1 L268.2 121.6 L268.2 121.7 L268.2 121.7 L268.7 121.9 L268.6 122.1 L268.7 122.2 L268.8 122.2 L269.1 122.7 L269.1 122.6 L269.5 122.6 L269.8 123.0 L269.8 123.1 L269.8 123.2 L269.8 123.2 L269.7 123.5 L269.8 123.5 L269.8 123.6 L270.1 123.8 L270.2 123.8 L270.2 124.4 L270.1 124.8 L270.0 124.8 L269.9 124.9 L269.5 125.0 L269.5 125.1 L268.9 125.1 L267.8 125.4 L265.1 125.4 L264.7 125.4 L264.5 125.4 L264.3 125.4 L262.9 125.4 L260.8 125.4 L259.6 125.4 L259.6 125.4 L259.6 125.4 L259.2 125.4 L259.3 125.1 L259.0 124.8 L259.0 124.6 L259.0 124.6 L259.0 124.3 L258.8 124.2 L258.6 124.2 L258.5 124.3 L258.3 124.3 L258.1 124.4 L258.0 124.6 L258.0 124.8 L258.0 124.9 L258.0 125.1 L258.1 125.3 L256.8 125.3 L255.0 125.4 L251.3 125.4 L250.2 125.5 L248.1 125.7 L247.0 125.7 L237.0 126.0 L237.0 126.0 L230.9 126.1 L230.9 125.5 L229.4 125.5 L229.2 119.1 L229.3 118.1 L229.6 116.8 L229.6 116.0 L229.8 115.2 L229.8 114.3 L229.8 114.3 L229.7 113.8 L229.7 113.0 L229.6 112.2 L229.6 111.7 L229.7 111.5 L229.8 110.9 L229.9 109.9 L230.0 109.6 L230.2 109.1 L230.2 109.0 L230.2 108.9 L230.2 107.5 L230.1 107.4 L230.2 107.3 L230.0 105.9 L230.0 105.1 L230.0 104.3 L230.0 100.3 L230.1 96.3 L230.4 94.2 L230.4 93.2 L230.6 91.8 L230.7 91.8 L230.7 91.8 L230.7 91.6 L230.6 90.8 L230.5 90.3 L230.5 89.5 L230.3 88.7 L230.2 88.1 L230.3 87.0 L230.4 84.9 L230.5 84.9 L230.4 84.6 L230.5 83.1 L230.3 77.3 L230.3 75.5 L230.3 75.5 L230.3 75.1 L230.4 72.8 L230.4 71.9 L230.4 71.9 L230.3 68.9 L230.1 66.7 L230.1 62.4 L229.8 58.5 L229.7 54.6 L229.5 52.2 L229.1 47.7 L228.9 43.8 L228.7 42.3 L228.4 40.7 L227.9 37.9 L227.0 33.9 L229.5 34.4 L228.2 22.6 L228.3 20.4 L228.6 19.9 L228.7 18.7 L228.5 17.6 L228.2 16.6 L231.8 12.7 L233.0 10.8 L234.2 9.0 L234.4 9.0 L234.6 8.9 L234.7 8.8 L234.8 8.7 L234.9 8.5 L234.9 8.4 L235.0 8.2 L234.9 8.1 L238.8 5.9 L242.2 4.5 L242.7 4.2 L243.6 4.0 L243.9 4.3 L244.0 4.3 L244.1 4.3 L244.1 4.4 L244.1 4.6 L244.2 4.7 L244.7 6.0 L245.9 7.0 L248.0 7.5 L250.2 7.4 L252.5 7.3 L254.1 7.8 L254.8 8.8 L255.9 10.3 L258.6 13.4 L258.9 15.6 L258.9 15.7 L259.0 15.8 L259.0 16.0 L259.1 17.4 L259.4 18.0 L260.4 18.8 L260.8 19.6 L261.2 19.3 L261.3 19.3 L261.5 19.4 L261.6 19.3 L261.8 19.3 L261.8 20.4 L261.8 21.1 L261.7 22.1 L261.8 22.3 L262.0 22.4 L262.1 22.6 L262.1 22.8 L262.0 23.0 L261.9 23.2 L261.8 23.3 L261.6 23.4 L261.6 24.0 L261.7 24.4 L262.0 25.8 L262.1 26.3 L262.1 27.1 L261.9 28.9 L262.0 30.3 L262.1 30.3 L262.1 30.4 L262.1 30.5 L262.0 30.6 L262.1 31.3 L262.1 31.3 L262.0 31.3 L262.2 32.4 L262.4 33.2 L262.6 33.2 L262.6 33.2 L262.7 33.3 L262.7 33.3 L262.7 33.4 L262.5 33.5 L262.8 34.5 L263.1 35.4 L263.3 36.4 L263.0 36.4 L263.2 36.7 L263.2 36.9 L263.2 37.1 L263.2 37.3 L263.0 38.3 L263.0 38.7 L263.0 38.8 L263.0 38.9 L262.5 39.5 L262.4 39.7 L261.9 40.5 L261.2 41.9 L261.0 43.0 L261.5 44.3 L261.6 44.5 L262.0 45.0 L263.0 45.4 L263.3 45.5 L263.7 45.9 L264.0 46.2 L264.5 47.0 L264.7 47.1 L265.5 47.5 L266.2 48.0 L266.7 48.5 L267.0 49.0 L267.2 49.3 L267.3 49.2 L267.4 49.2 L267.5 49.3 L267.6 50.1 L268.0 50.5 L268.0 50.5 L268.7 50.9 L269.1 51.2 L269.9 52.0 L270.0 52.2 L270.5 53.1 L270.6 53.3 L270.6 53.5 L270.5 53.8 L270.7 54.1 L271.8 55.8 L271.8 55.9 L271.8 56.0 L271.7 56.0 L271.6 56.1 L271.6 56.3 L271.9 56.3 L272.0 56.3 L272.2 56.4 L272.3 56.5 L272.4 56.6 L272.4 56.7 L272.5 56.9 L272.5 57.1 L272.4 57.3 L272.2 57.5 L272.0 57.6 L271.5 60.1 L271.2 60.8 L270.9 61.5 L270.7 62.0 L270.3 62.7 L269.0 64.2 L268.6 64.9 L268.2 65.5 L267.9 66.1 L267.7 66.8 L267.5 67.8 L267.4 68.5 L267.2 70.0 L267.2 70.4 L267.3 70.9 L267.3 71.4 L267.5 71.8 L267.7 72.5 L268.6 74.0 L268.8 74.5 L269.0 75.0 L269.1 75.6 L269.1 76.1 L269.0 76.8 L269.1 77.6 L269.0 78.1 L269.0 78.4 L269.1 78.4 L269.2 78.8 L269.7 79.6 L270.0 80.0 L270.4 80.7 L270.8 81.4 L271.2 82.4 L270.9 82.7 L271.2 83.9 L271.1 85.0 L271.0 86.2 L271.3 87.4 L271.3 87.5 L270.3 87.7 L271.0 89.5 L271.2 91.4 L271.9 92.8 L272.0 94.3 L272.1 96.5 L272.7 99.8 L272.8 103.3 L272.4 106.2 L272.3 108.7 L272.5 112.1 L272.3 114.4 L273.6 114.4 L273.6 114.4 L273.9 115.2 Z","cx":249.0,"cy":70.5},{"no":"B-15","name":"Gyeonghuigung and Museum of History","d":"M4.3 113.1 L4.4 113.1 L4.4 113.1 L4.7 113.2 L4.9 112.8 L5.1 112.8 L5.2 112.8 L5.5 112.9 L5.5 112.8 L5.8 112.8 L5.8 112.9 L5.8 113.0 L5.8 113.1 L5.8 113.4 L5.9 113.5 L5.8 113.5 L5.8 113.9 L6.7 113.9 L6.7 113.9 L6.7 113.9 L7.4 113.9 L8.0 113.5 L8.2 113.3 L8.3 113.3 L8.3 113.3 L8.8 113.2 L9.0 111.9 L9.1 110.8 L10.5 110.7 L10.8 109.9 L11.9 109.9 L12.3 109.7 L14.2 107.4 L15.2 106.6 L15.9 106.0 L16.9 105.4 L19.4 104.6 L22.4 103.7 L23.1 103.4 L23.6 103.2 L23.9 103.0 L23.9 103.3 L24.1 103.5 L24.3 103.6 L24.5 103.6 L24.7 103.9 L24.8 103.9 L25.5 103.3 L25.2 103.0 L25.2 102.8 L25.2 102.6 L25.1 102.5 L24.9 102.4 L25.7 101.8 L26.5 101.1 L29.6 98.3 L30.3 97.6 L31.6 96.3 L33.8 94.1 L34.5 94.6 L35.0 93.8 L34.4 93.4 L35.0 92.8 L35.5 92.3 L36.1 91.9 L36.6 91.6 L37.5 91.3 L37.7 91.2 L39.2 91.0 L39.2 91.0 L40.7 91.0 L42.7 91.1 L45.6 91.3 L47.1 91.5 L49.6 91.6 L54.4 92.1 L55.1 92.2 L55.3 93.7 L55.4 104.9 L55.2 111.1 L55.2 111.3 L54.9 116.5 L55.3 118.5 L55.3 118.6 L55.4 120.5 L55.4 121.0 L55.4 121.1 L55.3 121.5 L55.3 121.9 L55.2 122.0 L55.0 123.1 L55.0 123.1 L55.0 123.1 L54.8 123.8 L54.8 123.8 L54.8 125.6 L54.7 126.4 L54.7 126.4 L54.9 128.5 L54.9 128.8 L54.9 131.0 L54.9 131.7 L54.8 131.9 L54.5 132.9 L54.5 132.9 L54.5 135.2 L54.7 135.6 L54.7 135.6 L54.7 135.6 L54.0 135.6 L54.0 135.6 L53.1 135.7 L53.1 135.7 L52.2 135.9 L52.2 135.9 L52.2 135.9 L51.7 136.1 L51.7 136.1 L51.1 136.4 L51.1 136.4 L50.3 136.9 L50.3 136.9 L50.3 136.9 L49.7 137.3 L49.7 137.3 L49.7 137.3 L48.9 137.9 L48.9 137.9 L48.4 138.4 L43.8 142.3 L43.1 142.8 L41.2 144.1 L41.1 144.2 L41.0 144.3 L41.0 144.3 L39.2 145.7 L39.2 145.7 L39.0 145.9 L38.9 145.9 L37.6 147.1 L37.6 147.1 L36.9 147.7 L36.9 147.7 L35.5 149.2 L35.5 149.2 L34.6 150.2 L34.6 150.2 L34.6 150.2 L34.4 150.4 L34.4 150.4 L33.6 151.4 L33.6 151.4 L33.5 151.4 L33.5 151.5 L33.4 151.5 L32.7 152.3 L32.7 152.3 L32.7 152.3 L32.2 153.0 L32.2 153.0 L31.6 153.9 L30.8 155.0 L29.8 156.3 L28.9 157.5 L27.9 158.8 L26.4 160.5 L23.6 159.7 L22.4 158.5 L21.7 157.9 L20.7 157.3 L19.4 156.6 L18.9 156.3 L17.5 155.3 L16.4 154.3 L16.5 154.2 L16.8 152.9 L15.9 152.3 L17.6 149.9 L19.0 148.1 L20.4 146.6 L21.4 145.5 L23.7 143.3 L25.0 141.8 L23.1 141.4 L22.4 141.2 L21.6 141.1 L20.9 140.7 L20.1 140.1 L18.1 138.4 L17.2 137.6 L15.7 135.9 L15.4 135.3 L11.0 138.8 L10.4 137.6 L10.8 137.4 L10.3 136.8 L10.1 137.0 L9.4 135.5 L9.0 134.5 L8.5 133.3 L8.6 133.2 L8.6 133.1 L11.6 130.4 L12.4 129.8 L12.1 129.3 L11.5 128.5 L10.3 126.7 L9.3 125.3 L8.6 124.5 L8.5 124.6 L7.7 123.6 L6.7 122.7 L7.6 122.1 L8.3 121.4 L8.4 121.7 L9.1 121.3 L8.7 120.7 L9.2 119.9 L9.0 119.5 L8.7 119.1 L8.2 118.4 L8.0 118.4 L7.9 118.3 L7.7 118.2 L7.6 118.1 L7.6 118.0 L7.5 117.9 L7.5 117.7 L7.5 117.6 L7.3 117.3 L7.1 117.3 L6.9 117.2 L6.8 117.1 L6.7 117.0 L6.6 116.9 L6.5 116.7 L6.5 116.6 L6.5 116.4 L6.1 116.0 L5.9 116.0 L5.7 116.0 L5.5 115.9 L5.4 115.8 L5.3 115.6 L5.2 115.5 L5.2 115.3 L5.3 115.1 L4.0 113.6 Z","cx":33.3,"cy":122.1},{"no":"B-16","name":"Namsangol Hanok Village and Pildong","d":"M151.0 202.0 L151.7 202.0 L151.8 202.1 L152.0 202.2 L152.1 202.4 L152.3 202.7 L152.8 203.6 L152.9 203.7 L153.0 204.2 L153.2 204.3 L153.2 204.3 L156.3 203.6 L156.4 202.9 L156.4 202.3 L156.3 202.1 L156.6 201.7 L156.9 201.5 L157.1 201.5 L157.3 201.5 L158.0 201.6 L158.0 201.7 L158.2 201.8 L158.8 202.3 L159.7 202.0 L159.7 202.0 L161.1 202.3 L161.1 202.3 L161.2 202.4 L162.3 202.4 L162.4 202.4 L163.1 202.5 L164.9 202.9 L166.2 202.7 L166.2 202.7 L168.6 202.5 L170.1 202.4 L174.5 202.5 L176.0 202.6 L176.0 202.6 L176.0 202.7 L176.0 202.7 L176.0 202.7 L176.5 202.7 L176.5 202.7 L176.7 202.7 L177.4 202.8 L177.4 202.8 L178.5 202.7 L178.5 202.7 L179.4 202.7 L179.4 202.7 L179.4 202.7 L179.4 202.6 L179.4 202.6 L179.9 202.5 L179.9 202.5 L180.0 202.6 L180.0 202.6 L180.6 202.5 L180.6 202.5 L181.4 202.3 L181.4 202.3 L181.4 202.3 L182.2 202.0 L182.2 202.0 L182.2 202.0 L183.1 201.6 L183.8 201.3 L183.9 201.3 L183.9 201.3 L184.6 201.0 L186.7 200.5 L187.6 200.3 L187.6 200.3 L189.3 199.7 L189.3 199.7 L190.1 199.5 L190.6 199.4 L191.0 199.4 L191.7 199.3 L191.7 199.3 L192.4 199.2 L192.4 199.2 L193.6 198.9 L194.2 198.8 L194.4 198.8 L194.4 198.8 L194.6 199.1 L195.1 199.1 L195.1 198.8 L195.1 198.8 L195.1 198.8 L195.4 198.8 L195.6 198.3 L195.6 198.2 L196.3 198.1 L197.4 197.8 L197.9 197.6 L197.9 197.6 L197.9 197.6 L199.1 197.0 L200.6 196.6 L202.4 196.3 L202.4 196.3 L203.9 195.9 L203.9 195.9 L203.9 195.9 L205.1 195.4 L205.1 195.4 L205.1 195.4 L207.1 194.7 L207.7 194.5 L208.4 194.3 L208.4 194.3 L208.9 194.3 L208.9 194.4 L209.0 195.1 L208.8 195.4 L208.8 196.5 L208.4 196.5 L207.7 198.2 L209.0 198.8 L208.9 199.0 L208.2 200.3 L209.4 200.8 L210.5 201.1 L211.6 201.4 L211.5 201.6 L214.2 202.5 L214.0 203.4 L214.1 203.4 L214.1 203.8 L214.2 204.2 L213.3 204.5 L211.9 205.3 L211.4 205.8 L211.1 206.5 L211.0 207.1 L210.7 207.7 L210.3 207.8 L208.8 207.1 L208.5 207.5 L208.5 207.5 L208.3 208.0 L207.6 209.2 L207.8 210.1 L206.8 210.2 L206.9 211.3 L208.1 211.1 L208.3 213.0 L207.8 213.1 L208.2 216.2 L208.8 216.5 L208.9 216.6 L209.7 217.7 L210.1 218.7 L210.1 220.5 L208.5 220.6 L207.8 220.5 L207.0 220.2 L206.7 220.3 L206.6 220.3 L206.6 220.3 L206.6 220.2 L206.3 220.1 L206.1 220.1 L205.9 220.3 L205.7 220.3 L205.6 220.2 L205.5 220.1 L204.8 220.4 L204.4 220.6 L203.8 220.7 L203.0 220.7 L202.9 220.7 L201.1 220.6 L200.7 220.4 L200.4 220.4 L199.1 220.3 L198.7 220.3 L198.0 220.3 L197.7 220.2 L197.0 220.1 L195.9 220.1 L195.9 220.5 L195.9 220.5 L195.8 221.1 L194.8 221.0 L194.9 220.2 L194.8 219.9 L192.1 219.4 L192.0 219.5 L192.3 220.6 L191.9 220.7 L190.7 220.7 L190.2 220.7 L189.7 220.7 L189.7 220.9 L189.9 221.6 L190.1 221.8 L190.8 225.0 L190.7 225.5 L190.7 225.5 L190.7 225.6 L191.4 225.6 L191.4 225.9 L190.7 225.9 L190.7 226.1 L190.7 226.1 L190.7 228.0 L190.4 228.1 L190.4 228.5 L189.7 228.5 L189.7 229.6 L188.4 229.6 L188.3 228.8 L187.3 228.7 L186.7 229.5 L186.4 230.3 L186.0 230.7 L186.0 231.1 L186.0 231.1 L184.9 232.7 L182.6 233.4 L182.5 233.1 L182.2 233.0 L181.0 233.7 L180.0 233.9 L179.9 233.8 L179.8 233.8 L179.6 233.3 L176.8 233.3 L176.8 230.1 L168.0 230.1 L162.0 223.5 L157.0 223.1 L153.5 223.1 L153.5 219.9 L153.2 218.8 L151.7 218.8 L151.6 218.9 L151.5 218.7 L151.3 218.5 L151.2 218.4 L151.1 218.4 L150.9 218.4 L150.8 218.4 L150.8 218.3 L150.9 215.2 L150.8 214.6 L150.8 214.4 L150.8 214.1 L150.8 214.1 L150.9 213.5 L151.0 213.3 L150.8 213.3 L150.8 213.0 L150.4 212.9 L150.7 211.6 L150.0 211.4 L149.4 211.1 L149.6 210.7 L149.9 210.0 L150.0 209.2 L149.9 208.5 L150.0 207.9 L150.1 207.5 L150.1 206.4 L150.0 205.7 L149.8 205.2 L149.9 205.1 L150.0 204.9 L150.0 204.7 L150.0 204.5 L149.9 204.4 L149.8 204.1 L149.4 203.6 L149.2 203.3 L149.1 203.0 Z","cx":180.9,"cy":213.3},{"no":"B-17","name":"Seoul Station and Seoullo 7017","d":"M25.6 245.6 L25.6 245.4 L25.7 245.2 L25.8 245.0 L25.7 244.8 L26.3 244.6 L26.4 244.7 L26.4 244.7 L28.0 242.3 L27.9 242.1 L27.9 241.9 L28.1 241.6 L28.0 241.6 L28.3 241.0 L28.6 241.2 L29.3 240.0 L29.2 239.8 L29.2 239.6 L29.4 239.4 L29.2 239.3 L29.3 239.2 L29.6 239.4 L29.8 239.0 L29.9 239.0 L30.1 238.6 L30.2 238.2 L30.2 236.5 L30.1 236.3 L30.1 235.9 L29.8 235.9 L29.8 235.5 L29.9 235.5 L29.9 230.8 L30.1 230.7 L30.0 230.7 L30.2 230.7 L30.2 230.7 L30.0 230.4 L30.0 230.2 L29.7 230.0 L30.4 229.2 L30.7 229.4 L30.7 229.4 L31.2 229.7 L31.3 229.8 L31.3 229.8 L31.4 229.8 L31.4 229.7 L31.6 229.7 L32.1 228.8 L32.0 228.7 L32.1 228.6 L32.0 228.6 L32.6 229.0 L32.6 228.7 L33.0 228.7 L33.7 228.8 L34.0 227.9 L34.5 224.8 L34.6 224.5 L34.6 224.5 L34.7 224.0 L34.7 224.0 L34.8 223.7 L35.2 223.0 L34.9 223.0 L35.1 223.0 L35.0 222.2 L35.0 222.2 L35.0 220.1 L35.3 220.1 L35.2 219.5 L34.9 219.5 L34.7 218.9 L34.1 217.9 L33.4 217.1 L33.6 216.9 L33.2 216.4 L33.0 216.6 L32.6 216.2 L31.8 215.4 L30.8 214.1 L30.9 214.1 L30.6 213.5 L30.4 213.6 L30.2 213.2 L29.7 212.3 L29.7 212.3 L29.8 212.2 L31.6 211.5 L31.6 212.6 L34.0 212.5 L35.0 212.5 L35.0 212.5 L36.3 212.2 L36.3 212.1 L38.6 212.1 L41.0 212.2 L42.7 212.1 L42.8 211.8 L44.7 211.8 L44.3 210.5 L46.2 209.3 L46.9 209.0 L46.8 208.9 L47.9 208.3 L48.8 209.7 L49.6 211.7 L53.7 211.1 L54.8 211.0 L54.8 211.0 L55.0 211.0 L55.0 211.0 L55.0 211.0 L55.0 211.0 L56.9 210.8 L56.9 210.8 L56.9 210.9 L56.9 210.8 L57.0 210.8 L57.0 210.8 L57.7 210.7 L57.7 210.7 L59.1 210.4 L60.1 210.3 L60.2 210.3 L60.4 210.3 L59.7 209.2 L59.7 209.2 L60.5 208.6 L60.5 208.6 L60.8 209.0 L63.1 209.6 L64.7 209.6 L66.0 209.3 L66.1 209.2 L66.1 209.2 L66.5 209.1 L66.4 209.5 L66.4 209.5 L66.3 209.6 L66.2 209.9 L66.2 209.9 L65.5 212.3 L65.5 212.3 L64.9 212.6 L64.8 212.8 L64.9 213.0 L64.9 213.0 L64.9 213.0 L64.6 213.2 L64.5 213.3 L64.8 213.8 L64.9 214.1 L64.3 215.2 L64.3 215.2 L61.5 219.1 L64.3 221.5 L68.5 223.7 L68.5 223.7 L68.5 223.7 L69.2 223.9 L69.5 223.8 L70.1 223.5 L70.1 223.5 L70.6 223.2 L70.9 223.1 L71.7 222.8 L71.7 222.8 L71.8 223.0 L72.2 222.5 L72.2 222.5 L72.9 222.5 L72.9 222.5 L73.3 223.0 L73.6 222.8 L73.6 222.8 L73.7 222.8 L74.0 222.6 L74.0 222.6 L74.9 222.2 L74.9 222.2 L75.2 222.3 L76.7 222.3 L76.7 220.8 L76.7 220.8 L82.3 220.3 L82.7 220.4 L82.9 220.7 L82.9 221.3 L82.9 221.3 L82.3 225.7 L82.3 225.7 L82.3 225.7 L82.5 226.3 L82.5 226.3 L83.1 227.4 L82.3 227.7 L81.7 228.0 L81.7 228.2 L80.7 228.7 L80.7 228.8 L80.4 228.8 L80.4 228.9 L80.2 229.0 L80.2 229.0 L79.4 229.0 L79.1 229.0 L79.0 229.0 L79.0 229.1 L79.0 230.0 L79.0 230.7 L79.1 231.2 L79.2 231.2 L79.2 231.4 L79.2 231.7 L79.0 231.7 L79.0 232.8 L79.0 232.8 L79.0 233.0 L79.2 233.0 L79.2 233.2 L79.3 233.2 L79.2 233.4 L79.3 233.4 L79.3 233.6 L79.4 233.6 L79.3 233.7 L79.4 233.8 L79.4 233.8 L79.5 234.0 L79.7 234.0 L79.7 234.1 L79.6 234.1 L79.9 235.0 L80.1 234.9 L80.1 235.0 L80.0 235.0 L80.3 235.6 L80.4 235.6 L80.7 236.2 L80.9 236.1 L80.8 236.0 L81.4 235.8 L81.5 236.1 L80.8 236.3 L81.0 236.8 L81.1 236.8 L81.5 237.5 L81.5 237.5 L81.6 237.6 L81.8 237.6 L81.9 237.5 L82.3 238.1 L82.1 238.2 L82.1 238.5 L82.2 238.8 L82.4 238.8 L82.8 238.7 L83.2 238.6 L83.4 239.5 L83.1 239.6 L82.7 239.7 L82.6 239.9 L82.5 240.0 L82.3 240.1 L82.1 240.1 L81.9 240.3 L81.7 240.3 L81.6 240.5 L81.6 240.6 L81.4 240.7 L81.3 240.7 L80.3 242.7 L80.4 242.7 L80.4 244.4 L81.5 245.8 L81.9 246.0 L82.0 245.9 L82.2 245.9 L82.3 246.0 L82.5 246.0 L82.6 246.1 L82.7 246.2 L82.7 246.4 L82.8 246.5 L83.5 247.0 L83.0 247.8 L82.3 247.3 L82.0 247.3 L81.8 247.2 L81.6 247.1 L81.5 247.0 L81.2 246.9 L80.7 246.9 L80.2 247.2 L80.2 247.3 L80.2 247.5 L80.2 247.6 L80.1 248.0 L79.7 248.0 L79.7 248.8 L80.1 248.8 L80.1 248.8 L80.2 248.8 L80.2 249.1 L80.2 249.1 L80.2 249.0 L79.7 249.0 L79.7 249.5 L79.7 249.5 L79.7 250.0 L80.0 250.1 L80.0 250.1 L79.6 250.1 L79.6 250.7 L80.1 250.7 L80.0 251.0 L79.6 250.9 L79.6 251.7 L79.8 251.7 L79.8 251.8 L79.6 251.8 L79.6 252.6 L79.7 252.6 L79.7 252.7 L79.6 252.7 L79.6 253.7 L80.5 253.7 L80.5 253.7 L80.6 253.7 L80.7 254.3 L80.7 254.5 L80.7 254.5 L80.9 255.0 L80.8 256.3 L80.8 256.3 L80.2 257.5 L79.3 257.9 L79.4 258.2 L79.3 258.4 L79.3 258.5 L79.2 258.8 L79.3 259.0 L79.2 259.3 L79.2 259.4 L79.4 259.4 L79.3 260.1 L79.3 260.1 L79.4 261.1 L79.5 261.3 L79.6 261.4 L79.9 262.1 L80.0 262.3 L80.1 262.8 L80.3 263.0 L80.5 263.5 L79.9 263.7 L79.9 263.9 L79.0 264.0 L79.0 263.5 L78.8 263.0 L78.7 262.9 L78.7 262.8 L78.6 262.6 L78.4 262.0 L78.3 261.9 L78.2 261.7 L78.2 261.6 L78.2 261.5 L77.9 261.3 L77.8 261.3 L77.6 261.6 L77.0 261.2 L77.1 261.1 L77.0 261.0 L76.9 260.9 L76.9 260.7 L76.0 260.1 L75.9 260.2 L75.9 260.4 L75.3 260.2 L75.3 260.2 L75.2 260.2 L75.3 260.1 L75.3 260.2 L75.5 259.7 L74.6 259.3 L74.1 259.1 L73.9 259.1 L73.6 259.1 L73.4 259.0 L73.2 258.9 L71.7 258.7 L71.4 258.8 L71.4 258.9 L70.8 258.9 L70.8 258.7 L69.6 258.5 L68.3 258.4 L65.2 258.1 L65.0 259.2 L64.9 259.5 L65.0 259.7 L65.2 259.7 L65.2 260.3 L65.0 260.3 L64.8 260.5 L64.6 260.7 L64.6 260.8 L63.9 260.7 L64.0 260.5 L63.8 260.4 L63.7 260.2 L60.9 260.2 L60.3 260.2 L60.3 260.1 L57.5 260.2 L57.2 261.7 L56.9 263.1 L56.6 264.4 L55.8 268.5 L55.8 269.8 L55.4 271.2 L55.4 272.7 L55.3 273.6 L55.6 273.6 L55.6 274.2 L55.2 274.2 L54.9 275.9 L54.8 277.3 L52.0 276.8 L51.3 276.8 L50.8 276.8 L50.6 276.7 L50.6 276.6 L40.6 274.7 L40.6 275.2 L39.7 275.2 L39.7 274.5 L39.0 274.4 L38.1 274.5 L38.1 274.2 L35.9 273.8 L35.9 273.3 L35.6 271.8 L35.5 271.8 L35.5 271.2 L35.5 271.2 L34.8 267.8 L34.6 267.1 L34.1 264.6 L34.0 264.6 L33.9 264.0 L34.0 263.9 L33.5 261.6 L33.4 260.7 L33.4 260.0 L33.5 258.5 L33.3 258.4 L33.3 258.4 L33.3 257.8 L33.4 257.8 L33.4 254.1 L33.3 254.1 L33.3 253.5 L33.4 253.5 L33.4 251.9 L33.3 251.9 L33.3 251.4 L33.5 251.4 L33.5 251.4 L33.5 250.5 L33.4 250.5 L33.4 250.0 L33.2 250.0 L33.4 249.3 L33.3 249.3 L33.3 248.9 L33.3 248.9 L33.0 246.0 L32.7 246.0 L31.9 246.0 L31.9 245.0 L31.9 244.0 L31.8 244.0 L30.9 244.0 L30.1 244.3 L29.3 244.7 L26.4 246.7 L26.1 246.3 L25.6 245.9 L25.7 245.8 Z","cx":53.9,"cy":241.0}]};
 // E4.1b: a tile's neighbours (city.json seams, tools/tilepage.py): only their massing loads and draws with it, and only they can be panned or clicked to
 // pc-pqb overworld: OVT, the overview's row, kept out of TILES so no menu, count or link shows it; its nb is the far set it draws
 const OVT={no:'OV',name:'Overview',area:'ov',js:null,mass:null,nb:[]}, tileOf=no=>TILES.find(q=>q.no===no)||(no==='OV'?OVT:null);
@@ -817,8 +870,8 @@ function occluded(L,q){ const dir=new THREE.Vector3(), s=L.s, vigOn=vigAny(); ca
   if(vigOn && !inPoly(h.point.x,-h.point.z,vigOn.p)) continue;
     if(id>0.5 && (Math.abs(id-L.id)>0.1 || (h.object.userData.sh||s)!==s) && kind<5.5) return true; }   // E8.1b: a building of another sheet hides it whatever its id
   return false; }
-function labelTop(L){ const inf=L.inf; if(!L.id) return 0.5; const cut=(U.uCutAll.value>0.5||L.id===L.s.U.uSel.value)?U.uCut.value:999;
-  let z=0; for(const p of inf.parts){ const shown=Math.max(0,Math.min(cut,p.g0+p.nF)-p.g0); if(shown>0) z=Math.max(z,p.mh+Math.min(shown,p.nF)*p.fh + (Math.min(cut,p.g0+p.nF)-1)*U.uGap.value); }
+function labelTop(L){ const inf=L.inf; if(!L.id) return 0.5; const own=U.uCutAll.value>0.5||L.id===L.s.U.uSel.value, cut=own?U.uCut.value:999, gap=own?U.uGap.value:0;
+  let z=0; for(const p of inf.parts){ const shown=Math.max(0,Math.min(cut,p.g0+p.nF)-p.g0); if(shown>0) z=Math.max(z,p.mh+Math.min(shown,p.nF)*p.fh + (Math.min(cut,p.g0+p.nF)-1)*gap); }
   if(cut>=inf.floors) z=Math.max(z,inf.h); return z; }
 const inPoly=(x,y,P)=>{ let k=false; for(let i=0,j=P.length-1;i<P.length;j=i++){ const a=P[i],b=P[j]; if((a[1]>y)!==(b[1]>y) && x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]) k=!k; } return k; };
 function placeLabels(){ const hs=PG.host, vigOn=vigAny(), labels=PG.sheets.length>1?[].concat(...PG.sheets.map(s=>s.labels)).sort((a,b)=>a.pr-b.pr):hs.labels;
@@ -833,7 +886,7 @@ function placeLabels(){ const hs=PG.host, vigOn=vigAny(), labels=PG.sheets.lengt
   const pos=labels.map(L=>{ const q=V(anc(L)[0],anc(L)[1],top(L)+(L.gz||0)); tmpV.set(q[0],q[1],q[2]).project(cam);
     const wd=L.el.offsetWidth||120, th=multi&&L.el.offsetHeight?L.el.offsetHeight-(parseFloat(L.el.style.paddingBottom)||0):30;
     return {L,x:(tmpV.x*0.5+0.5)*w-(L.left?wd:0), ax:(tmpV.x*0.5+0.5)*w, y:(-tmpV.y*0.5+0.5)*h, lift:L.id?26:10, wd, th}; });
-  const key=[cam.zoom.toFixed(2),view.az.toFixed(3),view.target.x.toFixed(1),view.target.z.toFixed(1),U.uCut.value,U.uGap.value].join();
+  const key=[cam.zoom.toFixed(2),view.az.toFixed(3),view.target.x.toFixed(1),view.target.z.toFixed(1),U.uCut.value,U.uGap.value,U.uCutAll.value].join();
   // the hidden test aims where the label is drawn: its top plus the ground lift gz (0 with Flat; review V202 F1, pc-rfd4)
   if(key!==occ.key && performance.now()-occ.t>250){ occ.key=key; occ.t=performance.now();
     for(const P of pos) P.L.hid = P.L.id ? occluded(P.L,V(anc(P.L)[0],anc(P.L)[1],top(P.L)+(P.L.gz||0))) : false; }
@@ -872,7 +925,9 @@ function placeLabels(){ const hs=PG.host, vigOn=vigAny(), labels=PG.sheets.lengt
 function resize(){ if(!PG.lim) return; const HM=PG.lim.HM;
   const w=innerWidth,h=innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(w,h,false);
   const aspect=w/h, H=Math.max(640, 860/aspect)*HM/215;   /* the frame grows with the sheet */ cam.left=-H*aspect/2; cam.right=H*aspect/2; cam.top=H/2; cam.bottom=-H/2;
-  PG.camBase={l:cam.left,r:cam.right,off:w>=720&&!document.body.classList.contains('nopanel') ? 150*(H/h) : 0};
+  // pc-uqy0: on a wide screen the drawing centres in the room right of the tool bar (16 + 64 px wide, so half of 80 px); drawers
+  // open over the drawing and move nothing
+  PG.camBase={l:cam.left,r:cam.right,off:w>=720&&!document.body.classList.contains('nopanel') ? 40*(H/h) : 0};
   cam.updateProjectionMatrix(); updateScale();
   const vs=vigSheet(); if(vs) vs.refit();
 }
@@ -929,11 +984,9 @@ for(const s of PG.sheets) for(const b of s.vigBtns){ if(PG.sheets.length>1) b.da
 el.appendChild(b); }
 el.appendChild(wholeBtn);
 vigButtons(); }
-function vigMenu(open){ $('vigs').hidden=!open; $('vigBtn').setAttribute('aria-expanded',String(open)); }
-$('vigBtn').onclick=e=>{ e.stopPropagation(); vigMenu($('vigs').hidden); };
-on($('vigs'),'click',()=>vigMenu(false));
-on(window,'keydown',e=>{ if(!$('vigs').hidden&&(e.key==='Escape'||/^[0-9=-]$/.test(e.key))) vigMenu(false); });   // Escape, or picking a close-up by key, closes the list
-on(window,'pointerdown',e=>{ if(!$('vigMenu').contains(e.target)) vigMenu(false); });
+// pc-uqy0: the close-ups list lives in the Place drawer, always open there; the drawer itself opens and closes (drawer code below), so
+// the menu calls the sheets still make change nothing
+function vigMenu(open){}
 on(stage,'dblclick',e=>{ const h=pickAt(e.clientX,e.clientY); if(h) h.s.dbl(h.id); });
 function rotate(dir){ $('tip').hidden=true;
 view.rot=(view.rot+dir+4)%4;
@@ -1027,7 +1080,8 @@ function applyStyle(name){
   U.uDark.value=s.dark?(s.nv||1):0;
   sumSet(SEAS);
   document.body.classList.toggle('night-sheet',name==='night');
-  { const nt=U.uDark.value>1.5; $('sunGrp').classList.toggle('night-off',nt); for(const el of $('sunGrp').querySelectorAll('button,input')) if(!el.closest('#wxSeg')) el.disabled=nt; }
+  // pc-uqy0: weather, seasonal ink and the drawer's × stay usable at night
+  { const nt=U.uDark.value>1.5; $('sunGrp').classList.toggle('night-off',nt); for(const el of $('sunGrp').querySelectorAll('button,input')) if(!el.closest('#wxSeg,#wxSw,#saccSw,.dhead')) el.disabled=nt; }
   if(typeof sunSync==='function'&&window.__scene) sunSync();
   s.ramp.forEach((c,i)=>U.uRamp.value[i].set(c)); renderer.setClearColor(s.paper);
   each(q=>q.restyle(s));
@@ -1104,23 +1158,59 @@ if(wxMoves()){ WX.last=0;
 WX.raf=requestAnimationFrame(wxLoop); } } },500);
 
 for(const k of ['cars','people','trees']) on($(k),'change',e=>each(q=>q.show(k,e.target.checked)));
-// hide the whole control panel on wide screens to watch the drawing on its own; H toggles it, the choice is remembered
-function setPanel(show){ document.body.classList.toggle('nopanel',!show); store.set('panel',show); resize(); (show?$('hidePanel'):$('showPanel')).focus({preventScroll:true}); }
+// pc-uqy0: the tool bar opens one drawer at a time; a second press on its button, the drawer's ×, or Escape closes it
+let drawerK=null;
+function drawer(k){ drawerK=k; for(const b of $('bar').children) b.setAttribute('aria-pressed',String(b.dataset.k===k));
+  for(const s of $('drawer').children) s.hidden=s.dataset.k!==k;
+  $('drawer').hidden=!k; document.body.classList.toggle('dOpen',!!k); if(k) $('drawer').scrollTop=0; }
+for(const b of $('bar').children) on(b,'click',()=>drawer(drawerK===b.dataset.k?null:b.dataset.k));
+for(const x of $('drawer').querySelectorAll('.dx')) on(x,'click',()=>drawer(null));
+// on a phone the drawer covers half the drawing: picking a sheet or a close-up closes it, so the pick is seen
+const narrow=()=>innerWidth<=720;
+on($('vigs'),'click',e=>{ if(e.target.closest('button')&&narrow()) drawer(null); });
+// a switch for a two-way segment: the segment (hidden) stays the state and keeps its handler; the switch presses its buttons
+function segSw(sw,seg,onV){ const i=$(sw).querySelector('input'), s=$(seg);
+  const sync=()=>{ const p=s.querySelector('[aria-pressed="true"]'); i.checked=!!p&&p.dataset.v===onV; };
+  on(i,'change',()=>{ for(const b of s.children) if((b.dataset.v===onV)===i.checked){ b.click(); break; } sync(); });
+  new MutationObserver(sync).observe(s,{subtree:true,attributes:true,attributeFilter:['aria-pressed','disabled']}); sync(); }
+segSw('paperSw','paper','1'); segSw('wxSw','wxSeg','on'); segSw('sunShadSw','sunShad','on');
+// the key map of the sheets (tools/keymap.py): each outline opens its sheet through the page's own sheet link (#sheets, same order)
+{ const NS='http://www.w3.org/2000/svg', km=$('keyMap'), P=[], T=[];
+  km.setAttribute('viewBox','0 0 300 '+KEYMAP.h);
+  // pc-f9fa (MiKo 2026-12-01): a sheet picked here is shown from its middle, not from the nearest point of it (which could sit over a neighbour)
+  const go=i=>{ const el=$('sheets').children[i], no=KEYMAP.p[i].no;
+    if(!el) return;
+    if(PG.host&&PG.host.no===no) PG.focus(no);
+    else { PG.centreOn=PG.sheets.some(q=>q.no===no)?null:no; el.click(); }
+    if(narrow()) drawer(null); };
+  const nameOf=i=>{ const el=$('sheets').children[i]; return el?el.textContent:KEYMAP.p[i].name; };
+  const cap=()=>{ const on=P.filter(p=>p.classList.contains('on')).map(p=>p.dataset.no); $('keyCap').textContent=(on.length?on.join(' + ')+' · ':'')+TX('keyCap'); };
+  KEYMAP.p.forEach((q,i)=>{ const p=document.createElementNS(NS,'path'); p.setAttribute('d',q.d); p.setAttribute('tabindex','0'); p.setAttribute('role','button'); p.dataset.no=q.no;
+    on(p,'click',()=>go(i)); on(p,'keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(i); } });
+    on(p,'mouseenter',()=>{ $('keyCap').textContent=q.no+' · '+nameOf(i); }); on(p,'mouseleave',cap); km.appendChild(p); P.push(p); });
+  KEYMAP.p.forEach(q=>{ const t=document.createElementNS(NS,'text'); t.dataset.cx=q.cx; t.dataset.cy=q.cy; km.appendChild(t); T.push(t); });
+  // a name in lines of at most 11 letters, centred on the outline's middle
+  const label=(t,s)=>{ t.textContent=''; const L=[]; let c=''; for(const w of s.split(/\s+/)){ if(c&&(c+' '+w).length>11){ L.push(c); c=w; } else c=(c?c+' ':'')+w; } L.push(c);
+    // ctl review F3: a name near the map's edge is moved inward so its longest line fits inside the map, never cut at the edge
+    // (at 6.3 units a letter: about 3.3 wide for the condensed Latin face, 6.3 for a Korean syllable)
+    const wd=l=>[...l].reduce((s,ch)=>s+(/[ᄀ-ᇿ㄰-㆏가-힯]/.test(ch)?6.3:3.3),0), hw=Math.max(...L.map(wd))/2+2, cx=Math.min(300-hw,Math.max(hw,+t.dataset.cx)), cy=+t.dataset.cy-(L.length-1)*3.4+2; L.forEach((l,j)=>{ const ts=document.createElementNS(NS,'tspan'); ts.setAttribute('x',cx); ts.setAttribute('y',(cy+j*6.8).toFixed(1)); ts.textContent=l; t.appendChild(ts); }); };
+  const sync=()=>{ const ch=$('sheets').children; P.forEach((p,i)=>{ const on=!!ch[i]&&ch[i].getAttribute('aria-pressed')==='true'; p.classList.toggle('on',on); T[i].classList.toggle('on',on); label(T[i],nameOf(i)); p.setAttribute('aria-label',KEYMAP.p[i].no+' '+nameOf(i)); }); cap(); };
+  new MutationObserver(sync).observe($('sheets'),{childList:true,subtree:true,attributes:true,attributeFilter:['aria-pressed']}); L10N.on(sync); sync(); }
+// hide the tool bar on wide screens to watch the drawing on its own; H toggles it, the choice is remembered
+function setPanel(show){ if(!show) drawer(null); document.body.classList.toggle('nopanel',!show); store.set('panel',show); resize(); (show?$('bar').firstElementChild:$('showPanel')).focus({preventScroll:true}); }
 function setTb(show){ document.body.classList.toggle('notb',!show); store.set('titleblock',show); (show?$('hideTb'):$('showTb')).focus({preventScroll:true}); }
 $('hideTb').onclick=()=>setTb(false); $('showTb').onclick=()=>setTb(true);
 // pc-u0r: a short wide screen (a phone in landscape) starts with the panel and the title block folded away
 const shortWide=innerWidth>=720&&innerHeight<=500;
 if(store.get('titleblock',!shortWide)===false) document.body.classList.add('notb');
-$('hidePanel').onclick=()=>setPanel(false); $('showPanel').onclick=()=>setPanel(true);
+$('showPanel').onclick=()=>setPanel(true);
 if(store.get('panel',!shortWide)===false) document.body.classList.add('nopanel');
-$('toggle').onclick=()=>{ const p=$('panel'); const c=p.classList.toggle('collapsed'); $('toggle').setAttribute('aria-expanded',String(!c)); };
-if(innerWidth<720){ $('panel').classList.add('collapsed'); $('toggle').setAttribute('aria-expanded','false'); }
 on(window,'keydown',e=>{ if(e.target.tagName==='INPUT'&&e.target.type!=='checkbox'&&e.key!=='q'&&e.key!=='e') {}
   if(!PG.host) return; const hs=PG.host;
   if(e.key==='q'||e.key==='Q') rotate(-1); else if(e.key==='e'||e.key==='E') rotate(1);
   else if(e.key==='['||e.key===']'){ const c=$('cut'); c.value=Math.max(1,Math.min(+c.max,+c.value+(e.key===']'?1:-1))); syncCut(); }
   else if((e.key==='h'||e.key==='H')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(e.target.tagName==='INPUT'&&e.target.type!=='checkbox')) setPanel(document.body.classList.contains('nopanel'));
-  else if(e.key==='Escape') select(null,0);
+  else if(e.key==='Escape'){ if(drawerK) drawer(null); else select(null,0); }
   else if(/^[0-9]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(e.target.tagName==='INPUT'&&e.target.type!=='checkbox')){ if(e.key==='0'){ const vs=vigSheet();
   if(vs) vs.closeVig(); } else hs.vigKey(e.key); }
   else if(e.key==='-'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(e.target.tagName==='INPUT'&&e.target.type!=='checkbox')) hs.vigKey('-');   // Namdaemun Market
@@ -1288,7 +1378,7 @@ SH.part++;
 SH.parts=Math.ceil(n/SH_PART);
   if(SH.part>=SH.parts){ SH.part=-1; s.U.uShT.value=SH.rt.depthTexture; s.U.uShOn.value=1; return true; } return false; }
 function shKey(s){ const w=SUN.w, u=U, vs=vigSheet(), vigOn=vs?vs.vigOn():null;
-  let key=w.x.toFixed(4)+','+w.y.toFixed(4)+','+w.z.toFixed(4)+'|'+(vigOn?vigOn.k:'')+'|'+u.uCut.value+'|'+u.uCutAll.value+'|'+(u.uCutAll.value<0.5&&u.uCut.value<998?PG.sheets.map(q=>q.U.uSel.value).join():'-')+'|'+u.uGap.value.toFixed(3);
+  let key=w.x.toFixed(4)+','+w.y.toFixed(4)+','+w.z.toFixed(4)+'|'+(vigOn?vigOn.k:'')+'|'+u.uCut.value+'|'+u.uCutAll.value+'|'+(u.uCutAll.value<0.5&&(u.uCut.value<998||u.uGap.value>0.01)?PG.sheets.map(q=>q.U.uSel.value).join():'-')+'|'+u.uGap.value.toFixed(3);
   if(PG.sheets.length>1) key+='|'+(vs?vs.no:'')+'|'+shNb(s).map(q=>q.no).join()+'|'+PG.sheets.map(q=>q.no).join();   // E8.1b: whose close-up, whose casters, whose seams
   return key; }
 // E8.3 (l1): with several sheets open they share ONE sun map (SHM, SHM_N texels square) instead of one 4096 map each (92 MB a sheet,
@@ -1609,7 +1699,7 @@ requestAnimationFrame(frame);
 // ---------- sheets in and out ----------
 // add: the sheet's frame becomes the page's (PG.lim), the view opens on it (or carries on from the camera K a switch hands over), the panel and
 // the title block take its values. The frame clock restarts, as a new tile's loop started at its boot
-PG.add=(s,K)=>{ PG.sheets.push(s); PG.host=PG.host||s; PG.lim=s.lim; shNew(s); PG.SH=s.SH; s.group.userData.sh=s; for(const m of s.faceTiles) m.userData.sh=s;
+PG.add=(s,K)=>{ const mid=PG.centreOn===s.no; PG.centreOn=null; PG.sheets.push(s); PG.host=PG.host||s; PG.lim=s.lim; shNew(s); PG.SH=s.SH; s.group.userData.sh=s; for(const m of s.faceTiles) m.userData.sh=s;
   if(STY){ s.restyle(STY); s.tint(); } for(const k of ['cars','people','trees']) s.show(k,$(k).checked);
   title(); menu();
   if(!PG.started){ PG.started=true; view.zoom=defaultZoom(); }
@@ -1621,6 +1711,8 @@ PG.add=(s,K)=>{ PG.sheets.push(s); PG.host=PG.host||s; PG.lim=s.lim; shNew(s); P
   view.target.set(K.tx,0,-K.ty);
   view.zoom=clampZ(K.zw*L.HM);
   cam.zoom=clampZ(K.cw*L.HM);
+  // pc-f9fa: picked on the Place key map, the sheet opens on its middle (same scale), so the view never rests over a neighbour
+  if(mid){ view.goal.set(L.MX,0,-L.MY); view.target.copy(view.goal); }
   s.U.uDraw.value=99; }   // E3.6: a switched tile opens drawn, under the fading old view
   // pc-jcia.3: the view the address names, once, when the sheet it names opens: kept inside the sheet's frame, as a switch's camera
   if(VHP&&VH.no===s.no){ const v=VHP, L=s.lim;
@@ -10897,6 +10989,8 @@ if(GY&&GY.due(maybeFlush))yield;const CLIP=GQ(GRGL+`uniform float uClipOn,uClipN
 if(GY&&GY.due(maybeFlush))yield;const VIS = `
   uniform float uCut,uCutAll,uSel,uGap,uFloorLines,uDraw,uDetail,uCons,uCapFix;
   float cutFor(float id){ return (uCutAll>0.5 || abs(id-uSel)<0.5) ? uCut : 999.0; }
+  // pc-jcs3 (MiKo 2026-12-01): Separate floors follows Slice all / Selected only, as Floors shown does
+  float gapFor(float id){ return (id>0.5 && (uCutAll>0.5 || abs(id-uSel)<0.5)) ? uGap : 0.0; }
 `;
 if(GY&&GY.due(maybeFlush))yield;U.uSunV=GU.uSunV;   // E6 S1: the sun in view space (set every frame from SUN, below)
 // E6 S2: the sun's depth map (see SHADOW below): texture, light matrix, on, texel in map units, depth bias, normal offset in metres
@@ -10917,9 +11011,9 @@ if(GY&&GY.due(maybeFlush))yield;const faceMat = new THREE.ShaderMaterial({ unifo
     float id=fa.x, fi=fa.y, nF=fa.z, kind=fa.w; vec4 fb=fq*vec4(1.0/1024.0,1.0/64.0,1.0/16.0,1.0);
     float cut=cutFor(id), shown=min(cut,nF);
     bool vis = kind>1.5 && kind<2.5 ? cut>=nF : fi<shown;
-    if(kind<1.5 && kind>0.5) vis = vis && (fi>shown-1.5 || uGap>0.01 || (uCapFix>0.5 && cut>=nF));   /* B37: with the floors together and none cut, every cap shows, so a roof on a lower part (a setback, a wing) is not lost; ?b37=0 as before */
+    if(kind<1.5 && kind>0.5) vis = vis && (fi>shown-1.5 || gapFor(id)>0.01 || (uCapFix>0.5 && cut>=nF));   /* B37: with the floors together and none cut, every cap shows, so a roof on a lower part (a setback, a wing) is not lost; ?b37=0 as before */
     if(uDraw < fb.x+0.3) vis=false;
-    vec4 w=modelMatrix*vec4(position,1.0); if(id>0.5) w.y += fi*uGap; vec3 p=w.xyz;   // positions are 16-bit, per tile: the model matrix places them
+    vec4 w=modelMatrix*vec4(position,1.0); w.y += fi*gapFor(id); vec3 p=w.xyz;   // positions are 16-bit, per tile: the model matrix places them
     vCap = (kind>0.5&&kind<1.5 && fi>shown-1.5 && shown<nF-0.5) ? 1.0 : 0.0;
     vKind=kind;
 #ifdef NIGHT
@@ -11101,7 +11195,7 @@ if(GY&&GY.due(maybeFlush))yield;const paneMat = new THREE.ShaderMaterial({ unifo
   attribute vec4 fa; attribute vec4 fq; varying vec3 vW; varying float vCode,vUp,vFade;
   void main(){ float id=fa.x, fi=fa.y, nF=fa.z; vec4 fb=fq*vec4(1.0/1024.0,1.0,1.0/16.0,1.0);
     float cut=cutFor(id), shown=min(cut,nF); bool vis=fi<shown; if(uDraw<fb.x+0.3) vis=false;
-    vec4 w=modelMatrix*vec4(position,1.0); if(id>0.5) w.y+=fi*uGap; vW=w.xyz; vCode=fb.w; vUp=fb.z; vFade=clamp((uDraw-fb.x-0.3)/0.6,0.0,1.0);
+    vec4 w=modelMatrix*vec4(position,1.0); w.y+=fi*gapFor(id); vW=w.xyz; vCode=fb.w; vUp=fb.z; vFade=clamp((uDraw-fb.x-0.3)/0.6,0.0,1.0);
     gl_Position = vis ? projectionMatrix*viewMatrix*w : vec4(2.0,2.0,2.0,1.0); }`,
   fragmentShader:GQ(CLIP+`
   uniform float uDark; varying vec3 vW; varying float vCode,vUp,vFade;
@@ -11126,14 +11220,14 @@ if(GY&&GY.due(maybeFlush))yield;const lineMat = new THREE.ShaderMaterial({ unifo
     bool vis = kind>1.5&&kind<2.5 ? cut>=nF : fi<shown;
     bool topmost = fi>shown-1.5;
     bool quietL = fract(kind)>0.2&&fract(kind)<0.3;   // a floor line the facade does not show (kind 1.25, 5.25)
-    if(kind>0.5&&kind<1.5) vis = vis && (topmost || uGap>0.01 || uFloorLines>(quietL?1.5:0.5));
-    if(kind>4.5&&kind<5.5) vis = vis && (uGap>0.01 || uFloorLines>(quietL?1.5:0.5));
+    if(kind>0.5&&kind<1.5) vis = vis && (topmost || gapFor(id)>0.01 || uFloorLines>(quietL?1.5:0.5));
+    if(kind>4.5&&kind<5.5) vis = vis && (gapFor(id)>0.01 || uFloorLines>(quietL?1.5:0.5));
     if(kind>6.5&&kind<7.5) vis = vis && uDetail>0.5;
     if(kind>7.5) vis = vis && uCons>0.5;
     vDet = kind>6.5&&kind<7.5 ? (kind>7.2&&kind<7.3 ? 2.0 : kind>6.7&&kind<6.8 ? 3.0 : 1.0) : 0.0; vCon = kind>7.5 ? 1.0 : 0.0; vW=lb.z;
     // kind 6.75: street pieces (furniture), drawn in the middle weight once fine detail shows
     vCapLine = (kind>0.5&&kind<1.5 && topmost && shown<nF-0.5) ? 1.0 : 0.0;
-    if(id>0.5) w.y += fi*uGap;
+    w.y += fi*gapFor(id);
     vAlong=lb.y; vDelay=lb.x; vSel=abs(id-uSel)<0.5?1.0:0.0;
     vGhost = (kind<7.5 && !(kind>6.7&&kind<6.8) && id>0.5 && (abs(id-uGhost.x)<0.5||abs(id-uGhost.y)<0.5||abs(id-uGhost.z)<0.5||abs(id-uGhost.w)<0.5)) ? (kind<2.5 ? 1.0 : 0.6) : 0.0;
     gl_Position = vis ? projectionMatrix*viewMatrix*w : vec4(2.0,2.0,2.0,1.0);
@@ -12525,9 +12619,9 @@ function pointsMat(tex,aspect,cells,minPx,simplePx,rows,isPpl){
       float px=size*uPx; vSimple = px<uSimplePx ? 1.0 : 0.0;
       bool on = uDraw>delay && px>=uMinPx && inClip((modelMatrix*vec4(position,1.0)).xz);
       // pc-gho: a figure lifted to uPMin is raised by half its growth, so its feet stay where they were
-      // pc-escj (MiKo 11-30): the lift is at most 3 times the figure's own size, so the farthest people, just past uMinPx, stay small
-      // next to their buildings; close-ups keep the full uPMin
-      float pq=max(px,min(uPMin,px*3.0)); gl_Position.y+=(pq-px)/uCH*gl_Position.w;
+      // pc-escj (MiKo 11-30): the lift is at most 2.5 times the figure's own size (3 until pc-rjrg, MiKo 12-01: a tiny bit smaller), so the
+      // farthest people, just past uMinPx, stay small next to their buildings; close-ups keep the full uPMin
+      float pq=max(px,min(uPMin,px*2.5)); gl_Position.y+=(pq-px)/uCH*gl_Position.w;
       gl_PointSize = on ? pq : 0.0; if(!on) gl_Position=vec4(2.0,2.0,2.0,1.0); }`,
   fragmentShader:`
     uniform sampler2D uMap; uniform vec3 uPaper,uInk,uGreen; uniform vec3 uRamp[6]; uniform float uMode,uAspect,uCells,uRows; varying float vHue,vCell,vSimple; uniform float uBare,uSAcOn,uSumI,uSumF; uniform vec3 uSAc;
@@ -13898,8 +13992,8 @@ function pickId(cx,cy){
   const i=h.face.a, fa=PG.faAt(h.object.geometry,i);
   const id=fa[0], fi=fa[1], nF=fa[2], kind=fa[3];
     if(vigOn && !inPoly(h.point.x,-h.point.z,vigOn.p)) continue;   // clipped away in a close-up
-    const cut=(U.uCutAll.value>0.5||id===U.uSel.value)?U.uCut.value:999, shown=Math.min(cut,nF);
-    const vis = kind===2 ? cut>=nF : fi<shown; if(!vis) continue; if(kind===1 && fi<shown-1 && U.uGap.value===0 && !(U.uCapFix.value>0.5 && cut>=nF)) continue;
+    const own=U.uCutAll.value>0.5||id===U.uSel.value, cut=own?U.uCut.value:999, shown=Math.min(cut,nF);
+    const vis = kind===2 ? cut>=nF : fi<shown; if(!vis) continue; if(kind===1 && fi<shown-1 && !(own&&U.uGap.value>0) && !(U.uCapFix.value>0.5 && cut>=nF)) continue;
     if(massTiles.has(h.object)) pickMass=massNo.get(h.object)||null;   // E8.0
     SHEET.pickD=h.distance;   // E8.1a: the page takes the nearest hit over its sheets
     return id; }
