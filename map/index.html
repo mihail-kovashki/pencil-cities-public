@@ -13924,7 +13924,8 @@ function fitVig(v){   // frame the whole plot: slab bottom, ledge, every roof in
   const P=new THREE.Vector3(); let bb;
   const proj=()=>{ c.position.set(g.x+Math.sin(az)*Math.cos(EL)*d, Math.sin(EL)*d, g.z+Math.cos(az)*Math.cos(EL)*d); c.up.set(0,1,0); c.lookAt(g); c.updateMatrixWorld(); c.updateProjectionMatrix();
     bb=[1e9,1e9,-1e9,-1e9]; for(const q of pts){ P.set(q[0],q[1],q[2]).project(c); bb[0]=Math.min(bb[0],P.x); bb[1]=Math.min(bb[1],P.y); bb[2]=Math.max(bb[2],P.x); bb[3]=Math.max(bb[3],P.y); } };
-  proj(); const w=innerWidth, h=innerHeight, off=camBase.off?300:0, LBL=36;
+  // pc-0no9: the width the tool bar leaves (80 px on a wide screen, twice the camera's offset), was the old panel's 300 px
+  proj(); const w=innerWidth, h=innerHeight, off=2*camBase.off*h/(cam.top-cam.bottom), LBL=36;
   const z=Math.max((w<720?6:1.2)*ZS, Math.min(12*ZS, Math.min((w-off)*0.88/((bb[2]-bb[0])*w/2), (h*0.88-LBL)/((bb[3]-bb[1])*h/2))));
   const ty=-(LBL/2)/(h/2)/z;   // sit the box a little low so the labels on the tallest roofs stay on screen
   for(let it=0;it<3;it++){ const cx=(bb[0]+bb[2])/2, cy=(bb[1]+bb[3])/2-ty, hw=(c.right-c.left)/2, hh=(c.top-c.bottom)/2;
