@@ -1791,7 +1791,9 @@ if(s) by[q.no]=s;
   for(const s of PG.sheets) s.massOff(new Set(s.massNos.filter(n=>open.has(own(n))||by[n]!==s))); }
 function refresh(){ setLim(); massing(); PG.faceAll=[].concat(...PG.sheets.map(s=>s.faceTiles)); menu(); title(); const vs=vigSheet(); PG.vigClip(vs,vs?vs.vigOn():null); occ.key=''; sheetsRow(); }
 // the host: the sheet whose panel keys, hint and debugging handle (window.__scene) the page uses; any open sheet can become it without a rebuild
-PG.hostIs=s=>{ const i=PG.sheets.indexOf(s); if(i>0){ PG.sheets.splice(i,1); PG.sheets.unshift(s); } PG.host=s; PG.SH=s.SH; window.__scene=s.dbg; window.__S=s.S; };
+PG.hostIs=s=>{ const i=PG.sheets.indexOf(s); if(i>0){ PG.sheets.splice(i,1); PG.sheets.unshift(s); } PG.host=s; PG.SH=s.SH; window.__scene=s.dbg; window.__S=s.S;
+  // pc-r3aq (review help1 F1): a guest that becomes the host puts its own close-up keys in the help line
+  if(s.help) s.help(); };
 PG.makeHost=no=>{ const s=PG.sheets.find(q=>q.no===no); if(!s||s===PG.host) return; PG.hostIs(s); refresh(); };
 PG.focus=no=>{ const s=PG.sheets.find(q=>q.no===no);
 if(!s) return;
@@ -13976,13 +13978,21 @@ if(GY&&GY.due())yield;const vigTx=()=>{ VIG.forEach((v,i)=>{ const k=L10N.vig(my
 b.firstChild.textContent=k?k[0]:v.t;
 b.lastChild.textContent=k?k[1]:v.s; }); };
 if(GY&&GY.due())yield;vigTx();
-if(GY&&GY.due())yield;if(!GY&&VIG.some(v=>v.key)){ if(GY&&GY.due())yield;const ks=VIG.map(v=>v.key).filter(Boolean).sort(), h=document.querySelector('.hint:not([id^=sheets])');
-if(GY&&GY.due())yield;h.textContent=h.textContent.replace('2–9, − and = open the close-ups',ks[0]+'–'+ks[ks.length-1]+' open the close-ups');
+// pc-r3aq: the help line (data-i18n="help") names this sheet's close-up keys, or none; rebuilt from the string table on each sheet and
+// language, so a rewrite never sticks to the wrong line or carries over from another sheet
+if(GY&&GY.due())yield;const helpTx=()=>{ const h=document.querySelector('.hint[data-i18n="help"]');
+  if(!h) return;
+  let t=TX('help'); const ks=VIG.map(v=>v.key).filter(Boolean).sort();
+  if(!VIG.length) t=t.replace(' double-click a landmark for its close-up.','').replace('2–9, − and = open the close-ups and 0 the whole sheet','0 shows the whole sheet')
+    .replace(' 랜드마크를 두 번 누르면 클로즈업이 열립니다.','').replace('2–9, −, = 키는 클로즈업을, 0 키는 도면 전체를 엽니다.','0 키는 도면 전체를 엽니다.');
+  else if(ks.length){ const r=ks.length>1?ks[0]+'–'+ks[ks.length-1]:ks[0];
+    t=t.replace('2–9, − and = open the close-ups',ks.length>1?r+' open the close-ups':r+' opens a close-up').replace('2–9, −, = 키는',r+' 키는'); }
+  h.textContent=t; };
+if(GY&&GY.due())yield;if(!GY) helpTx();
+if(GY&&GY.due())yield;if(!GY&&VIG.some(v=>v.key)){ if(GY&&GY.due())yield;const ks=VIG.map(v=>v.key).filter(Boolean).sort();
 if(GY&&GY.due())yield;PG.vigKeys=[ks[0],ks[ks.length-1]];
 if(GY&&GY.due())yield;PG.vigTitle(); }   // E2.3: the help names this sheet's keys
-if(GY&&GY.due())yield;if(!GY&&!VIG.length){ if(GY&&GY.due())yield;$('vigMenu').hidden=true;
-if(GY&&GY.due())yield;const h=document.querySelector('.hint:not([id^=sheets])');
-if(GY&&GY.due())yield;h.textContent=h.textContent.replace(' double-click a landmark for its close-up.','').replace('2–9, − and = open the close-ups and 0 the whole sheet','0 shows the whole sheet'); }   // E2.2: no empty Close-ups menu
+if(GY&&GY.due())yield;if(!GY&&!VIG.length){ if(GY&&GY.due())yield;$('vigMenu').hidden=true; }   // E2.2: no empty Close-ups menu
 // ---------- picking ----------
 if(GY&&GY.due())yield;const groundAt=PG.groundAt;
 if(GY&&GY.due())yield;const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
@@ -14088,9 +14098,10 @@ const CH=1<<20;   // about a million vertices a mesh
 if(GY&&GY.due())yield;SHEET={ seasonTex:()=>{ trees.material.uniforms.uMap.value=spriteTex(drawTreeAtlas,512,128,2);
 ppl.material.uniforms.uMap.value=spriteTex(drawPeopleAtlas,PEOPLE_W,PEOPLE_H,2);
 drift.visible=trees.visible&&SEAS==='au'&&driftGeo.attributes.position.count>0;
-seasonSync(); }, no:myNo, S, U, labels, info, faceTiles, title:TITLE, CASTD, pickD:0, group:scene, ext:EXT, NB, massNos:[...new Set(massNo.values())], vigBtns,
+seasonSync(); }, no:myNo, S, U, labels, info, faceTiles, title:TITLE, CASTD, pickD:0, group:scene, ext:EXT, NB, massNos:[...new Set(massNo.values())], vigBtns, help:helpTx,
   relang:()=>{ labelTx();
-  vigTx(); },
+  vigTx();
+  if(PG.host&&PG.host.no===myNo) helpTx(); },
   lim:{X0,X1,Y0,Y1,MX,MY,HX,HY,HM,ZS,PB},
   pre(real){ if(U.uDraw.value<99) U.uDraw.value+=reduceMotion?99:Math.min(real,0.25); },
   massCut(dz){ if(massTiles.size){ cam.getWorldDirection(U.uViewD.value); const r=Math.max(0,Math.min(1,(cam.zoom/dz-1.5)/0.7)); U.uMassCut.value=r*r*(3-2*r); } },   // E3.2b
