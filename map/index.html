@@ -224,7 +224,7 @@ html[lang="ko"] body{word-break:keep-all}
       <div class="hint" id="sheetsDrop" hidden></div>
     </div>
     <div id="vigMenu">
-      <div class="dsub" id="vigBtn" title="Close-up views (2–9, − and =, 0 for the whole sheet)"><span id="vigCur" data-i18n="closeups">Close-ups</span></div>
+      <div class="dsub" id="vigBtn" title="Close-up views (0 for the whole sheet)"><span id="vigCur" data-i18n="closeups">Close-ups</span></div>
       <div class="vigs" id="vigs"></div>
     </div>
   </section>
@@ -448,8 +448,8 @@ const STR={
   // the close-up menu
   closeups:{en:'Close-ups', ko:'클로즈업'},
   closeupCur:{en:'Close-up: {0}', ko:'클로즈업: {0}'},
-  closeupsT:{en:'Close-up views ({0}–{1}, 0 for the whole sheet)', ko:'클로즈업 보기 ({0}–{1}, 0은 도면 전체)'},
-  closeupsT0:{en:'Close-up views (2–9, − and =, 0 for the whole sheet)', ko:'클로즈업 보기 (2–9, −, =, 0은 도면 전체)'},
+  closeupsT:{en:'Close-up views ({0}, 0 for the whole sheet)', ko:'클로즈업 보기 ({0}, 0은 도면 전체)'},
+  closeupsTn:{en:'Close-up views (0 for the whole sheet)', ko:'클로즈업 보기 (0은 도면 전체)'},
   wholeSheet:{en:'Whole sheet', ko:'도면 전체'},
   wholeSheetS:{en:'Back to the full drawing', ko:'전체 그림으로 돌아가기'},
   // the pencil cue and messages
@@ -983,6 +983,8 @@ el.innerHTML='';
 for(const s of PG.sheets) for(const b of s.vigBtns){ if(PG.sheets.length>1) b.dataset.t=s.no; else delete b.dataset.t;
 el.appendChild(b); }
 el.appendChild(wholeBtn);
+// pc-ewgr: the close-ups list shows while any open sheet has close-ups (it was hidden by a sheet without any and stayed hidden)
+$('vigMenu').hidden=!PG.sheets.some(s=>s.vigBtns.length);
 vigButtons(); }
 // pc-uqy0: the close-ups list lives in the Place drawer, always open there; the drawer itself opens and closes (drawer code below), so
 // the menu calls the sheets still make change nothing
@@ -1610,7 +1612,9 @@ try{ framed=window.self!==window.top; }catch(e){}
 // The string table (before three.js) writes the fixed words; here the page writes its own again: the title and title block, the menus,
 // the sun's line, each sheet's labels and close-up buttons, an open card. The address then carries the language (its last word, ko or
 // en), written in place as the view's words are; the view's own words are left as they were, so the address changes only by that word
-PG.vigTitle=()=>{ $('vigBtn').title=PG.vigKeys?TX('closeupsT',PG.vigKeys[0],PG.vigKeys[1]):TX('closeupsT0'); };
+// pc-ewgr: PG.vigKeys is the host's working keys as words ("2–6", "4"); '' or null (none, or no close-ups) names no keys, since in two
+// sheets the list can show a guest's close-ups while the keys go to the host
+PG.vigTitle=()=>{ const k=PG.vigKeys; $('vigBtn').title=k?TX('closeupsT',k):TX('closeupsTn'); };
 PG.vigTitle();
 L10N.on(()=>{ $('tip').hidden=true;
   wholeTx();
@@ -13980,19 +13984,25 @@ b.lastChild.textContent=k?k[1]:v.s; }); };
 if(GY&&GY.due())yield;vigTx();
 // pc-r3aq: the help line (data-i18n="help") names this sheet's close-up keys, or none; rebuilt from the string table on each sheet and
 // language, so a rewrite never sticks to the wrong line or carries over from another sheet
-if(GY&&GY.due())yield;const helpTx=()=>{ const h=document.querySelector('.hint[data-i18n="help"]');
-  if(!h) return;
-  let t=TX('help'); const ks=VIG.map(v=>v.key).filter(Boolean).sort();
-  if(!VIG.length) t=t.replace(' double-click a landmark for its close-up.','').replace('2–9, − and = open the close-ups and 0 the whole sheet','0 shows the whole sheet')
-    .replace(' 랜드마크를 두 번 누르면 클로즈업이 열립니다.','').replace('2–9, −, = 키는 클로즈업을, 0 키는 도면 전체를 엽니다.','0 키는 도면 전체를 엽니다.');
-  else if(ks.length){ const r=ks.length>1?ks[0]+'–'+ks[ks.length-1]:ks[0];
-    t=t.replace('2–9, − and = open the close-ups',ks.length>1?r+' open the close-ups':r+' opens a close-up').replace('2–9, −, = 키는',r+' 키는'); }
-  h.textContent=t; };
+// pc-ewgr: the keys that open a close-up here are VKEY's (the sheet's own keys, or the old fixed set where it has none), named in key
+// order: digits in a run as "2–6", then − and =; a sheet whose close-ups have no working key names none
+if(GY&&GY.due())yield;const keyWords=ko=>{ const ks='23456789-='.split('').filter(k=>VKEY[k]&&VIG.some(v=>v.k===VKEY[k])), w=[];
+  const d=ks.filter(k=>/\d/.test(k));
+  for(let i=0;i<d.length;){ let j=i;
+  while(j+1<d.length&&+d[j+1]===+d[j]+1) j++;
+  w.push(j-i>0?d[i]+'–'+d[j]:d[i]); i=j+1; }
+  for(const k of ks) if(!/\d/.test(k)) w.push(k==='-'?'−':k);
+  return {n:ks.length, t:ko||w.length<2?w.join(', '):w.slice(0,-1).join(', ')+' and '+w[w.length-1]}; };
+if(GY&&GY.due())yield;const helpTx=()=>{ const h=document.querySelector('.hint[data-i18n="help"]'), en=keyWords(false), ko=keyWords(true);
+  let t=TX('help');
+  if(!VIG.length) t=t.replace(' double-click a landmark for its close-up.','').replace(' 랜드마크를 두 번 누르면 클로즈업이 열립니다.','');
+  if(!en.n) t=t.replace('2–9, − and = open the close-ups and 0 the whole sheet','0 shows the whole sheet').replace('2–9, −, = 키는 클로즈업을, 0 키는 도면 전체를 엽니다.','0 키는 도면 전체를 엽니다.');
+  else t=t.replace('2–9, − and = open the close-ups',en.t+(en.n>1?' open the close-ups':' opens a close-up')).replace('2–9, −, = 키는',ko.t+' 키는');
+  if(h) h.textContent=t;
+  // E2.3, pc-ewgr: the Close-ups title names the same keys, and forgets the last sheet's
+  PG.vigKeys=VIG.length?(L10N.ko()?ko.t:en.t):null;
+  PG.vigTitle(); };
 if(GY&&GY.due())yield;if(!GY) helpTx();
-if(GY&&GY.due())yield;if(!GY&&VIG.some(v=>v.key)){ if(GY&&GY.due())yield;const ks=VIG.map(v=>v.key).filter(Boolean).sort();
-if(GY&&GY.due())yield;PG.vigKeys=[ks[0],ks[ks.length-1]];
-if(GY&&GY.due())yield;PG.vigTitle(); }   // E2.3: the help names this sheet's keys
-if(GY&&GY.due())yield;if(!GY&&!VIG.length){ if(GY&&GY.due())yield;$('vigMenu').hidden=true; }   // E2.2: no empty Close-ups menu
 // ---------- picking ----------
 if(GY&&GY.due())yield;const groundAt=PG.groundAt;
 if(GY&&GY.due())yield;const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
