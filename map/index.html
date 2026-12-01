@@ -589,7 +589,7 @@ window.PCI18N=I;
 // e10-build/sw1 (switch release): the map is B-01..B-08 (areas/city.json map_b). HOME, the sheet the page opens on when the address names none
 // (map_b home; V155 opened on A-01 Seoul Plaza); OLDA, the B sheet holding most of each sheet of the map before (map_b old_links)
 const HOME="B-07", OLDA={"A-01": "B-07", "A-02": "B-04", "A-03": "B-01", "A-04": "B-02", "A-05": "B-05", "A-06": "B-03"};
-// pc-jcia.2 (MiKo's pick 2026-11-29, decision card): a narrow screen (under 720 px, the page's phone width) with no sheet in the
+// pc-jcia.2 (MiKo's pick 2026-11-29, decision card): a narrow screen (720 px or less, the page's phone width, as the CSS) with no sheet in the
 // address opens Gyeongbokgung, one of the two fastest sheets to load (Mac v268-sheetload: B-01 0.85 s, B-07 1.43 s); wider screens keep HOME
 const HOME_PHONE="B-01";
 // an old address (#A-0N, A-0N in ?sheets=) is rewritten to the B sheets before anything reads it: here at load, and by startTile on a hash change
@@ -676,7 +676,7 @@ ba.hidden=!ALL_OK; }
 if(row) row.addEventListener('click',e=>{ const b=e.target.closest('button');
 if(b) setSheets(b.dataset.v); }); }
 function startTile(){ oldA(); const T=window.__tiles=window.__tiles||{}, h=hashNo(),
-    t=TILES.find(q=>q.no===h)||(startTile.first!==false&&TILES.find(q=>T[q.no]))||TILES.find(q=>q.no===(innerWidth<720?HOME_PHONE:HOME))||TILES[0]; startTile.first=false;
+    t=TILES.find(q=>q.no===h)||(startTile.first!==false&&TILES.find(q=>T[q.no]))||TILES.find(q=>q.no===(innerWidth<=720?HOME_PHONE:HOME))||TILES[0]; startTile.first=false;
   if(GROWN&&PAGE&&PAGE.host&&!PAGE.sheets.some(s=>s.no===t.no)&&!PAGE.loading().includes(t.no)){ GROWN=null; urlSet(); }   // E8.4: a switch to a sheet not open leaves the grown set
   const want=setFor(t.no);
   // E8.1b: the sheet asked for is open already (the host, or a guest that becomes the host): only the guests change
@@ -890,7 +890,7 @@ function placeLabels(){ const hs=PG.host, vigOn=vigAny(), labels=PG.sheets.lengt
   // the hidden test aims where the label is drawn: its top plus the ground lift gz (0 with Flat; review V202 F1, pc-rfd4)
   if(key!==occ.key && performance.now()-occ.t>250){ occ.key=key; occ.t=performance.now();
     for(const P of pos) P.L.hid = P.L.id ? occluded(P.L,V(anc(P.L)[0],anc(P.L)[1],top(P.L)+(P.L.gz||0))) : false; }
-  const placed=[], maxN=w<720?5:99;
+  const placed=[], maxN=w<=720?5:99;
   // review 58c: a label that would run off the right edge of the screen reads to the left instead, as the Library's does.
   // Review 58e (the reviewer's fix, r58e/label-edge-clamp.patch): a flipped label must not lie on a shown label's leader or on any visible label's
   // dot (Geunjeongjeon under Gwanghwamun at 390 px); if it would, it stands against the right edge of the screen instead, its leader under its
@@ -927,7 +927,8 @@ function resize(){ if(!PG.lim) return; const HM=PG.lim.HM;
   const aspect=w/h, H=Math.max(640, 860/aspect)*HM/215;   /* the frame grows with the sheet */ cam.left=-H*aspect/2; cam.right=H*aspect/2; cam.top=H/2; cam.bottom=-H/2;
   // pc-uqy0: on a wide screen the drawing centres in the room right of the tool bar (16 + 64 px wide, so half of 80 px); drawers
   // open over the drawing and move nothing
-  PG.camBase={l:cam.left,r:cam.right,off:w>=720&&!document.body.classList.contains('nopanel') ? 40*(H/h) : 0};
+  // pc-tw6e: the bar stands on the left only above 720 px (CSS max-width:720px puts it at the bottom), so 720 itself has no left offset
+  PG.camBase={l:cam.left,r:cam.right,off:w>720&&!document.body.classList.contains('nopanel') ? 40*(H/h) : 0};
   cam.updateProjectionMatrix(); updateScale();
   const vs=vigSheet(); if(vs) vs.refit();
 }
@@ -1001,7 +1002,7 @@ $('reset').onclick=()=>{ ovOff(false); const vs=vigSheet(); if(vs) vs.closeVig(f
 $('redraw').onclick=()=>{ each(s=>{ s.U.uDraw.value=0; }); };
 // pc-pqb: in the open sheets' terms (PG.limR), turned into the page's while the overview widens PG.lim
 const defaultZoom=()=>{ const LR=PG.limR||PG.lim, nR=PG.limR?PG.nR:PG.sheets.length;
-if(nR<2) return (innerWidth<720?1.3:1.15)*(LR.HY>LR.HX*1.1?1.15:1)*PG.lim.HM/LR.HM;   // a sheet taller than wide leaves room either side, so it can start a little closer
+if(nR<2) return (innerWidth<=720?1.3:1.15)*(LR.HY>LR.HX*1.1?1.15:1)*PG.lim.HM/LR.HM;   // a sheet taller than wide leaves room either side, so it can start a little closer
   // E8.1b (the study's): the open sheets' outlines fitted to the open part of the screen at this rotation
   const az=view.azTarget, ca=Math.cos(az), sa=Math.sin(az), se=Math.sin(EL), cb=PG.camBase; let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   for(const s of PG.sheets) if(!s.ov) for(const p of s.ext){ const X=p[0], Z=-p[1], sx=X*ca-Z*sa, sy=-se*(X*sa+Z*ca); x0=Math.min(x0,sx); x1=Math.max(x1,sx); y0=Math.min(y0,sy); y1=Math.max(y1,sy); }
@@ -1203,7 +1204,7 @@ function setPanel(show){ if(!show) drawer(null); document.body.classList.toggle(
 function setTb(show){ document.body.classList.toggle('notb',!show); store.set('titleblock',show); (show?$('hideTb'):$('showTb')).focus({preventScroll:true}); }
 $('hideTb').onclick=()=>setTb(false); $('showTb').onclick=()=>setTb(true);
 // pc-u0r: a short wide screen (a phone in landscape) starts with the panel and the title block folded away
-const shortWide=innerWidth>=720&&innerHeight<=500;
+const shortWide=innerWidth>720&&innerHeight<=500;
 if(store.get('titleblock',!shortWide)===false) document.body.classList.add('notb');
 $('showPanel').onclick=()=>setPanel(true);
 if(store.get('panel',!shortWide)===false) document.body.classList.add('nopanel');
@@ -1576,7 +1577,7 @@ on($('sunNow'),'click',()=>{ const n=seoulNow(); SUN_DOY.today=n.doy; SUNT.t=n.t
 // The zoom is in per cent of the sheet's own one-sheet opening zoom (defaultZoom's one-sheet rule, for that sheet's frame, in the page's
 // current units): it stays put while a second sheet loads or the set changes (review jc3 F1: against defaultZoom a two-sheet link
 // reopened 20% further out, and the address moved by itself when the pair arrived)
-const linkZoom=L=>(innerWidth<720?1.3:1.15)*(L.HY>L.HX*1.1?1.15:1)*PG.lim.HM/L.HM;
+const linkZoom=L=>(innerWidth<=720?1.3:1.15)*(L.HY>L.HX*1.1?1.15:1)*PG.lim.HM/L.HM;
 const viewTok=()=>{ const g=view.goal, n=v=>(v<0?'n':'')+Math.abs(Math.round(v)), se=SUNT.date!=='today'&&SEAS_OF[SUNT.date];
   return ['r'+view.rot,'z'+Math.max(1,Math.round(100*view.zoom/linkZoom(PG.host.lim))),'x'+n(g.x),'y'+n(-g.z),...(STYN?[STYN]:[]),...(se?[se]:[]),...(L10N.addr()?[L10N.addr()]:[])].join('-'); };
 // written from where the view is going (goal, zoom, turn), so it does not wait for the camera's glide; not while the overview is up
@@ -1861,7 +1862,7 @@ function ovTile(){ const H=PG.host.S, M=window.__mass||{}; let x0=1e9, x1=-1e9, 
 // a far sheet clicked in the overview: the view flies to it at a sheet's usual zoom while it opens
 function ovFly(no){ const m=(window.__mass||{})[no]; if(!m) return; let x0=1e9, x1=-1e9, y0=1e9, y1=-1e9;
   for(const p of m.ext){ x0=Math.min(x0,p[0]); x1=Math.max(x1,p[0]); y0=Math.min(y0,p[1]); y1=Math.max(y1,p[1]); }
-  flyTo(new THREE.Vector3((x0+x1)/2,0,-(y0+y1)/2),clampZ((innerWidth<720?1.3:1.15)*PG.lim.HM/Math.max(x1-x0,y1-y0,1)*2)); }
+  flyTo(new THREE.Vector3((x0+x1)/2,0,-(y0+y1)/2),clampZ((innerWidth<=720?1.3:1.15)*PG.lim.HM/Math.max(x1-x0,y1-y0,1)*2)); }
 const JOB_MS=35, WARM_BYTES=12e6, JOBS=[]; let JOB=null, NXT=null; const warmRT=new THREE.WebGLRenderTarget(1,1), warmScene=new THREE.Scene();
 const jobLog=window.__guests=[];
 PG.want=list=>{ const hs=PG.host; if(!hs) return; if(OV.on&&!list.includes('OV')) list=[...list,'OV']; GB.s.length=0; GB.gpuDue=true;   // E8.4: a new set is measured again once it settles
@@ -13932,7 +13933,7 @@ function fitVig(v){   // frame the whole plot: slab bottom, ledge, every roof in
     bb=[1e9,1e9,-1e9,-1e9]; for(const q of pts){ P.set(q[0],q[1],q[2]).project(c); bb[0]=Math.min(bb[0],P.x); bb[1]=Math.min(bb[1],P.y); bb[2]=Math.max(bb[2],P.x); bb[3]=Math.max(bb[3],P.y); } };
   // pc-0no9: the width the tool bar leaves (80 px on a wide screen, twice the camera's offset), was the old panel's 300 px
   proj(); const w=innerWidth, h=innerHeight, off=2*camBase.off*h/(cam.top-cam.bottom), LBL=36;
-  const z=Math.max((w<720?6:1.2)*ZS, Math.min(12*ZS, Math.min((w-off)*0.88/((bb[2]-bb[0])*w/2), (h*0.88-LBL)/((bb[3]-bb[1])*h/2))));
+  const z=Math.max((w<=720?6:1.2)*ZS, Math.min(12*ZS, Math.min((w-off)*0.88/((bb[2]-bb[0])*w/2), (h*0.88-LBL)/((bb[3]-bb[1])*h/2))));
   const ty=-(LBL/2)/(h/2)/z;   // sit the box a little low so the labels on the tallest roofs stay on screen
   for(let it=0;it<3;it++){ const cx=(bb[0]+bb[2])/2, cy=(bb[1]+bb[3])/2-ty, hw=(c.right-c.left)/2, hh=(c.top-c.bottom)/2;
     const r=new THREE.Vector3(1,0,0).applyQuaternion(c.quaternion), u=new THREE.Vector3(0,1,0).applyQuaternion(c.quaternion); u.y=0; const ul=u.length(); u.normalize();
