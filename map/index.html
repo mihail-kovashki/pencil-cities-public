@@ -10747,7 +10747,9 @@ if(GY&&GY.due(maybeFlush))yield;SEED('pass:street'); if(GY&&GY.due(maybeFlush))y
   if(GY&&GY.due(maybeFlush))yield;if(!S.meta.extent){
   if(GY&&GY.due(maybeFlush))yield;for(const yy of [Y0,Y1]){if(GY&&GY.due(maybeFlush))yield; const e0=X0-R(8,22), e1=X1+R(8,22); sk([e0,yy,0],[e1,yy,0],g8,0.05,{over:0,jit:0.12,strokes:2,w:0.8}); }
   if(GY&&GY.due(maybeFlush))yield;for(const xx of [X0,X1]){if(GY&&GY.due(maybeFlush))yield; const e0=Y0-R(8,22), e1=Y1+R(8,22); sk([xx,e0,0],[xx,e1,0],g8,0.05,{over:0,jit:0.12,strokes:2,w:0.8}); } }
-  else for(let i=0;i<EXT.length;i++){if(GY&&GY.due(maybeFlush))yield; const p=EXT[i], q=EXT[(i+1)%EXT.length], L=Math.hypot(q[0]-p[0],q[1]-p[1]), ux=(q[0]-p[0])/L, uy=(q[1]-p[1])/L, e0=R(8,22), e1=R(8,22);   // construction lines run on past each corner of the outline
+  // construction lines run on past each corner of the outline; pc-6ydi: each segment seeds from its own two ends (PROCEDURE §3, strokes
+  // along a ring seeded per segment), so an outline edit redraws only the edges it touches
+  else for(let i=0;i<EXT.length;i++){if(GY&&GY.due(maybeFlush))yield; const p=EXT[i], q=EXT[(i+1)%EXT.length]; SEEDAT('extent',[p,q]); const L=Math.hypot(q[0]-p[0],q[1]-p[1]), ux=(q[0]-p[0])/L, uy=(q[1]-p[1])/L, e0=R(8,22), e1=R(8,22);
     sk([p[0]-ux*e0,p[1]-uy*e0,0],[q[0]+ux*e1,q[1]+uy*e1,0],g8,0.05,{over:0,jit:0.12,strokes:2,w:0.8}); }
 }
 // v53: the wall stops at Daehanmun (landmarks/03 round 7): every run inside the gate's footprint goes, and a run that reached it now ends
