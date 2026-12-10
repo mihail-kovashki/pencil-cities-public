@@ -184,6 +184,24 @@ html[lang="ko"] body{word-break:keep-all}
   .card{top:auto;bottom:calc(72px + env(safe-area-inset-bottom,0px));right:16px;left:16px;width:auto}
 }
 @media (prefers-reduced-motion:reduce){.lbl{transition:none}}
+/* pc-5482 (MiKo 2026-12-10, option A): the Poster drawer, desktop only; a phone never shows its button (a picture this size does not fit a
+   phone's memory) */
+@media (max-width:720px){ #bar button[data-k="poster"]{display:none} }
+.pin{width:100%;box-sizing:border-box;font:13px/1.3 var(--f-body);color:var(--ink);background:var(--chip);border:1px solid var(--rule);padding:6px 8px}
+.pin:disabled{opacity:.5}
+#pGo{justify-content:center;padding:10px;font-weight:600;background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+#pGo:disabled{opacity:.4;cursor:default}
+#posterBox{position:fixed;inset:0;z-index:60;background:var(--panel);backdrop-filter:blur(2px);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:12px;padding:16px;font:13px/1.4 var(--f-body);color:var(--ink)}
+#posterBox img{max-width:94vw;max-height:74vh;border:1px solid var(--rule);background:var(--sheet);object-fit:contain;box-shadow:0 4px 18px var(--shadow)}
+#posterBox img:not([src]){display:none}
+#posterBox .row{gap:10px;flex-wrap:wrap;justify-content:center}
+#posterBox .btn{min-height:38px;padding:8px 16px;text-decoration:none}
+#posterBox .btn.main{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+#posterMsg{font-weight:600;text-align:center}
+#pBarW{width:min(420px,80vw);height:4px;background:var(--rule)}
+#pBar{height:100%;width:0;background:var(--ink);transition:width .2s}
+body.posterOn #labels .lbl{transition:none!important}
 </style>
 
 <div id="stage" aria-label="Isometric drawing of Seoul Plaza. Drag to pan, scroll to zoom, click a building for details."></div>
@@ -208,6 +226,7 @@ html[lang="ko"] body{word-break:keep-all}
   <button data-k="season" aria-pressed="false" aria-controls="drawer"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"/></svg><span data-i18n="dSeason">Season</span></button>
   <button data-k="floors" aria-pressed="false" aria-controls="drawer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16h12M4 12h12M4 8h12M6 4h8"/></svg><span data-i18n="dFloors">Floors</span></button>
   <button data-k="street" aria-pressed="false" aria-controls="drawer"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="5" r="1.8"/><path d="M10 7v5M7 9.5h6M10 12l-2.5 5M10 12l2.5 5"/></svg><span data-i18n="dStreet">Street</span></button>
+  <button data-k="poster" aria-pressed="false" aria-controls="drawer"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14"/><path d="M3 14l4-4 3 3 3-4 4 5"/><circle cx="7.5" cy="7" r="1.2"/></svg><span data-i18n="dPoster">Poster</span></button>
   <button data-k="more" aria-pressed="false" aria-controls="drawer"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="10" r="1"/><circle cx="10" cy="10" r="1"/><circle cx="15" cy="10" r="1"/></svg><span data-i18n="dMore">More</span></button>
 </nav>
 <div id="drawer" role="dialog" aria-label="Controls" data-i18n-aria="barA" hidden>
@@ -275,6 +294,26 @@ html[lang="ko"] body{word-break:keep-all}
     <label class="sw"><span data-i18n="labels">Labels</span><input type="checkbox" role="switch" id="labelsOn" checked></label>
   </section>
 
+  <!-- pc-5482: the Poster drawer (the poster study pc-8ba5, MiKo's option A): the view on screen as one large picture -->
+  <section class="dsec" data-k="poster" hidden>
+    <div class="dhead"><span data-i18n="dPoster">Poster</span><button class="dx" aria-label="Close" data-i18n-aria="closeA">×</button></div>
+    <div class="hint" data-i18n="pHint">Saves the view on screen as one large picture, drawn at close-up detail. Frame the view first (move, zoom, turn), then make the poster.</div>
+    <div class="dsub" data-i18n="pSize">Size</div>
+    <div class="seg pseg" id="pSize"><button data-v="2">2×</button><button data-v="3" aria-pressed="true">3×</button><button data-v="4">4×</button></div>
+    <div class="hint" id="pSizeNote"></div>
+    <div class="dsub" data-i18n="pLay">Layout</div>
+    <div class="seg pseg" id="pLay"><button data-v="bleed" data-i18n="pBleed">Edge to edge</button><button data-v="margin" aria-pressed="true" data-i18n="pMargin">Paper margin</button></div>
+    <div class="dsub" data-i18n="pNames">Place names</div>
+    <div class="seg pseg" id="pNames"><button data-v="0" data-i18n="pOff">Off</button><button data-v="1" data-i18n="pSmall">Small</button><button data-v="2" aria-pressed="true" data-i18n="pMed">Medium</button><button data-v="3" data-i18n="pLarge">Large</button></div>
+    <div class="hint" data-i18n="pNamesH">Small is the size they have on screen; Medium and Large make them easier to read when the poster is printed. A name that would then run into another is left out.</div>
+    <div class="dsub" data-i18n="pTitleH">Title</div>
+    <label class="sw"><span data-i18n="pTitleSw">Title and credits</span><input type="checkbox" role="switch" id="pTitleOn" checked></label>
+    <input class="pin" id="pT" aria-label="Poster title" data-i18n-aria="pTA" maxlength="80">
+    <input class="pin" id="pS" aria-label="Poster subtitle" data-i18n-aria="pSA" maxlength="140">
+    <button class="btn" id="pGo" data-i18n="pGo">Make poster</button>
+    <div class="hint" data-i18n="pNote">The street life holds still while the parts are drawn; a large poster can take up to a minute.</div>
+  </section>
+
   <section class="dsec" data-k="more" hidden>
     <div class="dhead"><span data-i18n="dMore">More</span><button class="dx" aria-label="Close" data-i18n-aria="closeA">×</button></div>
     <div class="dsub" data-i18n="view">View</div>
@@ -321,6 +360,10 @@ html[lang="ko"] body{word-break:keep-all}
   <div class="note" id="cNote"></div>
 </div>
 <div id="fail" hidden data-i18n="noWebGL">This drawing needs WebGL, which this browser has turned off.</div>
+<!-- pc-5482: the poster's progress, preview and download, over the whole page while it is drawn -->
+<div id="posterBox" role="dialog" aria-modal="true" aria-labelledby="posterMsg" hidden><div id="posterMsg" role="status"></div><div id="pBarW"><div id="pBar"></div></div>
+  <img id="posterImg" alt="Poster of the view">
+  <div class="row"><button class="btn" id="posterStop" data-i18n="pCancel">Cancel</button><a class="btn main" id="posterDl" hidden data-i18n="pDl">Download</a><a class="btn" id="posterOpen" target="_blank" rel="noopener" hidden data-i18n="pOpen">Open full size</a><button class="btn" id="posterClose" hidden data-i18n="closeA">Close</button></div></div>
 
 <script>
 // ---------- pc-jcia.12: the page's words, in English and Korean ----------
@@ -408,6 +451,43 @@ const STR={
   lang:{en:'Language', ko:'언어'},
   helpH:{en:'How to move around', ko:'조작 방법'},
   saccT:{en:'Blossom, leaves and other seasonal marks in the season\'s own colour', ko:'꽃, 잎 같은 계절의 표시를 그 계절의 색으로'},
+  // pc-5482: the Poster drawer and its progress box (the poster study's words)
+  dPoster:{en:'Poster', ko:'포스터'},
+  pHint:{en:'Saves the view on screen as one large picture, drawn at close-up detail. Frame the view first (move, zoom, turn), then make the poster.', ko:'화면에 보이는 장면을 큰 그림 한 장으로 저장합니다. 가까이 볼 때만큼 자세히 그립니다. 먼저 장면을 맞춘 뒤(옮기기, 확대, 돌리기) 포스터를 만드세요.'},
+  pSize:{en:'Size', ko:'크기'},
+  pLay:{en:'Layout', ko:'배치'},
+  pBleed:{en:'Edge to edge', ko:'여백 없이'},
+  pMargin:{en:'Paper margin', ko:'종이 여백'},
+  pNames:{en:'Place names', ko:'지명'},
+  pOff:{en:'Off', ko:'끄기'},
+  pSmall:{en:'Small', ko:'작게'},
+  pMed:{en:'Medium', ko:'보통'},
+  pLarge:{en:'Large', ko:'크게'},
+  pNamesH:{en:'Small is the size they have on screen; Medium and Large make them easier to read when the poster is printed. A name that would then run into another is left out.', ko:'작게는 화면에서와 같은 크기이고, 보통과 크게는 인쇄했을 때 읽기 쉽습니다. 다른 이름과 겹치게 되는 이름은 빠집니다.'},
+  pTitleH:{en:'Title', ko:'제목'},
+  pTitleSw:{en:'Title and credits', ko:'제목과 출처'},
+  pTA:{en:'Poster title', ko:'포스터 제목'},
+  pSA:{en:'Poster subtitle', ko:'포스터 부제'},
+  pGo:{en:'Make poster', ko:'포스터 만들기'},
+  pNote:{en:'The street life holds still while the parts are drawn; a large poster can take up to a minute.', ko:'조각을 그리는 동안 거리의 움직임은 멈춥니다. 큰 포스터는 1분쯤 걸릴 수 있습니다.'},
+  pSizeNote:{en:'{0} × {1} px · prints about {2} × {3} cm at 300 dpi', ko:'{0} × {1} px · 300 dpi로 인쇄하면 약 {2} × {3} cm'},
+  pSafari:{en:' · Safari holds smaller pictures than Chrome or Firefox', ko:' · Safari는 Chrome이나 Firefox보다 작은 그림만 만들 수 있습니다'},
+  pNoSize:{en:'At this window size a poster is larger than this browser can hold. Make the window smaller, or use Chrome or Firefox.', ko:'이 창 크기에서는 포스터가 이 브라우저가 만들 수 있는 그림보다 큽니다. 창을 줄이거나 Chrome 또는 Firefox를 쓰세요.'},
+  pPart:{en:'Drawing part {0} of {1}…', ko:'조각 {1}개 중 {0}번째를 그리는 중…'},
+  pNamesT:{en:'Adding the names and title…', ko:'이름과 제목을 넣는 중…'},
+  pMaking:{en:'Making the picture ({0} × {1} px)…', ko:'그림을 만드는 중 ({0} × {1} px)…'},
+  pReady:{en:'Poster ready: {0} × {1} px, {2} MB · prints about {3} × {4} cm at 300 dpi', ko:'포스터 완성: {0} × {1} px, {2} MB · 300 dpi로 인쇄하면 약 {3} × {4} cm'},
+  pTooBig:{en:'This browser could not make a picture that large: try a smaller size.', ko:'이 브라우저는 그렇게 큰 그림을 만들지 못했습니다. 더 작은 크기로 해 보세요.'},
+  pCancel:{en:'Cancel', ko:'취소'},
+  pCancelled:{en:'Cancelled. The view is as it was.', ko:'취소했습니다. 장면은 그대로입니다.'},
+  pDropped:{en:'A sheet was closed to stay under the page’s memory limit, so the poster stopped. Try a smaller size, or one sheet.', ko:'페이지의 메모리 한도를 넘지 않도록 도면 하나를 닫아서 포스터를 멈췄습니다. 더 작은 크기나 도면 한 장으로 해 보세요.'},
+  pDl:{en:'Download', ko:'내려받기'},
+  pOpen:{en:'Open full size', ko:'원래 크기로 열기'},
+  pImgA:{en:'Poster of the view', ko:'장면의 포스터'},
+  pSaved:{en:'Saved.', ko:'저장했습니다.'},
+  pDeclined:{en:'Not saved.', ko:'저장하지 않았습니다.'},
+  pSaveBig:{en:'Too large to save here: try a smaller size.', ko:'여기서 저장하기에는 너무 큽니다. 더 작은 크기로 해 보세요.'},
+  pSaveNo:{en:'This view cannot save files: open the page in a browser on a computer.', ko:'이 화면에서는 파일을 저장할 수 없습니다. 컴퓨터의 브라우저에서 페이지를 여세요.'},
   // Sun
   sun:{en:'Sun', ko:'해'},
   sunNight:{en:'Night: no sun', ko:'밤: 해 없음'},
@@ -1655,6 +1735,150 @@ Object.assign(PG,{SUNT,sunReal,sunSync,seoulNow,SUN_DOY,shadSet,renderShadow,STY
 // ---------- loop ----------
 const tbEl=$('titleblock');
 let last=performance.now(), tipKey='', fence=null, drawnKey='';
+// pc-5482: while a poster is drawn (POSTER.busy) the street life holds still, so a car is never cut across two parts (the poster also
+// stops the sun's Play day before it starts)
+const POSTER={busy:false};
+
+// ---------- pc-5482: the Poster drawer (MiKo 2026-12-10, option A; the poster study pc-8ba5) ----------
+// The view on screen saved as one picture k times the screen's size (k = 2, 3, 4): the camera zooms k times and draws the view in k × k
+// parts with setViewOffset, each part once nothing is loading and the draw calls hold still; a 2D canvas puts the parts together with the
+// place names (read off the page's own labels, part by part), an optional paper margin and a title band with the page's credit line.
+{ const opt={k:3, lay:'margin', names:2};
+  // the largest picture a browser holds: Chrome and Firefox about 268 million pixels and 32,767 px a side; Safari, and every browser on an
+  // iPhone or iPad (all WebKit), 16.7 million pixels and 16,384 px a side
+  const ua=navigator.userAgent, webkit=/^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(ua)||/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const maxPx=webkit?16777216:268e6, maxSide=webkit?16384:32767;
+  let url=null, blob=null, dirty=false, dlNs=null, stop=null;
+  // inside the claude.ai viewer a page may not download by itself: Download asks the viewer through the downloads capability (the live
+  // publish declares it); on the public copy, or where the capability is missing, the plain link downloads
+  try{ if(window.claude&&typeof window.claude.use==='function') window.claude.use('downloads').then(n=>{ dlNs=n||null; },()=>{}); }catch(e){}
+  const wait=ms=>new Promise(r=>setTimeout(r,ms)), frames=n=>new Promise(r=>{ const f=()=>--n<=0?r():requestAnimationFrame(f); requestAnimationFrame(f); });
+  const cm=px=>Math.round(px/300*2.54), msg=t=>{ $('posterMsg').textContent=t; };
+  // the picture's size for k: the drawing, plus the margin round it and the title band under it when the paper margin is on
+  function dims(k){ const cv=renderer.domElement, W=cv.width*k, H=cv.height*k, m=opt.lay==='margin'?Math.round(0.045*W):0, band=m&&$('pTitleOn').checked?Math.round(0.06*H):0;
+    return [W+2*m, H+2*m+band]; }
+  const fits=k=>{ const [w,h]=dims(k); return w*h<=maxPx&&w<=maxSide&&h<=maxSide; };
+  // the size row offers only the sizes this browser can hold; the note gives the pixels and the print size at 300 dpi
+  function note(){ const S=$('pSize'), B=[...S.children]; for(const b of B) b.hidden=!fits(+b.dataset.v);
+    const ok=B.filter(b=>!b.hidden); if(ok.length&&!fits(opt.k)) ok[ok.length-1].click();
+    $('pGo').disabled=!ok.length;
+    if(!ok.length){ $('pSizeNote').textContent=TX('pNoSize'); return; }
+    const [w,h]=dims(opt.k); $('pSizeNote').textContent=TX('pSizeNote',w,h,cm(w),cm(h))+(webkit?TX('pSafari'):''); }
+  for(const s of document.querySelectorAll('.pseg')) for(const b of s.children) on(b,'click',()=>{ for(const c of s.children) c.setAttribute('aria-pressed',String(c===b));
+    const v=b.dataset.v; if(s.id==='pSize') opt.k=+v; else if(s.id==='pLay') opt.lay=v; else opt.names=+v; note(); });
+  function fillTitle(){ if(dirty) return; $('pT').value=$('h1Title').textContent.trim(); $('pS').value=$('subTxt').textContent.trim(); }
+  for(const id of ['pT','pS']){ on($(id),'input',()=>{ dirty=true; });
+    // typing in the title never reaches the page's keys (Q and E turn the view, [ and ] slice it, digits open close-ups)
+    on($(id),'keydown',e=>{ if(e.key!=='Escape') e.stopPropagation(); }); }
+  on($('pTitleOn'),'change',()=>{ $('pT').disabled=$('pS').disabled=!$('pTitleOn').checked; note(); });
+  on(document.querySelector('#bar button[data-k="poster"]'),'click',()=>{ fillTitle(); note(); });
+  on(window,'resize',()=>{ if(POSTER.busy&&stop) stop('cancel'); if(narrow()&&drawerK==='poster') drawer(null); note(); });
+  L10N.on(()=>{ $('posterImg').alt=TX('pImgA'); fillTitle(); note(); });
+  $('posterImg').alt=TX('pImgA');
+
+  // the names the page shows for this part, read off the page as it lays them out, in poster pixels
+  function grab(found,ox,oy,sx,cvR){ for(const el of document.querySelectorAll('#labels .lbl')){ if(+getComputedStyle(el).opacity<0.5) continue;
+      const r=el.getBoundingClientRect(), b=el.querySelector('b'), sp=el.querySelector('span'), dot=el.querySelector('i'); if(!b||!dot) continue;
+      const key=b.textContent+'|'+(sp?sp.textContent:'');
+      // how much of the name lies inside this part: the copy most inside wins
+      const ins=Math.max(0,Math.min(r.right,cvR.right)-Math.max(r.left,cvR.left))*Math.max(0,Math.min(r.bottom,cvR.bottom)-Math.max(r.top,cvR.top))/Math.max(1,r.width*r.height);
+      const old=found.get(key); if(old&&old.ins>=ins) continue; if(ins<0.5) continue;
+      const P=(x,y)=>[ox+(x-cvR.left)*sx, oy+(y-cvR.top)*sx], dr=dot.getBoundingClientRect(), cs=getComputedStyle(el), mid=el.classList.contains('mid');
+      const txt=e=>{ const c=getComputedStyle(e), rr=e.getBoundingClientRect(); return {t:c.textTransform==='uppercase'?e.textContent.toUpperCase():e.textContent, font:[c.fontWeight,c.fontSize,c.fontFamily], ls:c.letterSpacing, op:+c.opacity, l:P(rr.left,rr.top), r:P(rr.right,rr.bottom)}; };
+      found.set(key,{ins, n:old?old.n:found.size, col:cs.color, align:cs.textAlign, dot:P((dr.left+dr.right)/2,(dr.top+dr.bottom)/2),
+        top:P(0, mid? r.bottom-parseFloat(cs.paddingBottom) : r.top)[1], box:[P(r.left,r.top),P(r.right,r.bottom)], lines:[txt(b)].concat(sp?[txt(sp)]:[]).filter(x=>x.t.trim())}); } }
+  // the names drawn into the poster, each grown by f round its dot; one that would then run into a name already drawn is left out
+  function drawNames(g,found,f,sx,paper){ const placed=[], hit=a=>placed.some(q=>a[0]<q[2]&&a[2]>q[0]&&a[1]<q[3]&&a[3]>q[1]);
+    const S=([x,y],D)=>[D[0]+(x-D[0])*f, D[1]+(y-D[1])*f];
+    for(const L of [...found.values()].sort((a,b)=>a.n-b.n)){ const D=L.dot, a=S(L.box[0],D), b=S(L.box[1],D), pad=4*sx*f, bb=[a[0]-pad,Math.min(a[1],S([0,L.top],D)[1])-pad,b[0]+pad,D[1]+pad];
+      if(hit(bb)) continue; placed.push(bb);
+      g.save(); g.fillStyle=g.strokeStyle=L.col; g.lineWidth=Math.max(1,0.9*sx*f);
+      g.beginPath(); g.moveTo(D[0],D[1]); g.lineTo(D[0],S([0,L.top],D)[1]); g.stroke();
+      g.beginPath(); g.arc(D[0],D[1],2.5*sx*f,0,7); g.fill();
+      for(const T of L.lines){ const l=S(T.l,D), r=S(T.r,D), px=parseFloat(T.font[1])*sx*f; g.globalAlpha=T.op; g.font=T.font[0]+' '+px+'px '+T.font[2];
+        if('letterSpacing' in g) g.letterSpacing=(parseFloat(T.ls)||0)*sx*f+'px';
+        // a font the picture draws wider than the page did is narrowed to the page's box
+        const mw=g.measureText(T.t).width, bw=Math.abs(r[0]-l[0]); if(mw>bw&&bw>0){ g.font=T.font[0]+' '+(px*bw/mw)+'px '+T.font[2]; if('letterSpacing' in g) g.letterSpacing=(parseFloat(T.ls)||0)*sx*f*bw/mw+'px'; }
+        // a thin paper halo keeps the name readable over hatching, as on a printed map
+        const tx=L.align==='right'?r[0]:l[0], ty=(l[1]+r[1])/2; g.textBaseline='middle'; g.textAlign=L.align==='right'?'right':'left';
+        g.save(); g.globalAlpha=0.85; g.strokeStyle=paper; g.lineJoin='round'; g.lineWidth=3*sx*f; g.strokeText(T.t,tx,ty); g.restore(); g.fillText(T.t,tx,ty); }
+      g.restore(); } }
+  // a part is ready when no sheet or detail is loading and the draw calls hold still for four checks (at most about 10 s)
+  async function settle(halt){ let last=-1, same=0;
+    for(let i=0;i<300&&same<4&&!halt.why;i++){ await frames(2); const c=renderer.info.render.calls, idle=!PG.loading().length&&!(PG.detPend>0);
+      same=idle&&c===last?same+1:0; last=c; }
+    if(!halt.why) await wait(250); }
+  // the title band's line: the title block's own credits, in the page's language
+  const credit=()=>(document.querySelector('.titleblock .src').textContent||'').replace(/\s+/g,' ').trim();
+  const ui=state=>{ const busy=state==='busy'; $('pBarW').hidden=!busy; $('posterStop').hidden=!busy; $('posterClose').hidden=busy;
+    if(busy){ $('posterDl').hidden=$('posterOpen').hidden=true; $('posterImg').removeAttribute('src'); } };
+  async function poster(k){ if(POSTER.busy||!PG.host) return; k=k||opt.k; if(!fits(k)) return;
+    const cv=renderer.domElement, W=cv.width, H=cv.height, cvR=cv.getBoundingClientRect(), sx=W/cvR.width;
+    fillTitle(); const titled=$('pTitleOn').checked, f=opt.names, [OW,OH]=dims(k), m=opt.lay==='margin'?Math.round(0.045*W*k):0;
+    const halt={why:null}; stop=w=>{ halt.why=halt.why||w; };
+    $('posterBox').hidden=false; ui('busy'); $('pBar').style.width='0'; $('posterStop').focus();
+    if(SUNT.play) sunPlay(false);
+    // the view as it is: zoom, middle, turn and panel offset come back exactly after the draw
+    const z0=view.zoom, cz0=cam.zoom, g0=view.goal.clone(), t0=view.target.clone(), cb0=PG.camBase, open0=PG.sheets.map(s=>s.no).join();
+    view.tw=null; view.goal.copy(view.target); view.az=view.azTarget;
+    POSTER.busy=true; document.body.classList.add('posterOn');
+    const out=document.createElement('canvas'); out.width=OW; out.height=OH; const g=out.getContext('2d'), found=new Map();
+    const gpu0=PG.gpuMB?PG.gpuMB():0; let paper='#eef2f8', gpuPeak=gpu0;
+    try{
+      // the camera zooms k times at once (no ease, so every part has the same zoom); the panel offset, a fixed number of screen pixels
+      // (placeCam), is scaled with it so the poster is centred as the screen is
+      PG.camBase=Object.assign({},cb0,{off:cb0.off*k}); view.zoom=cam.zoom=z0*k; await frames(3);
+      for(let j=0;j<k&&!halt.why;j++) for(let i=0;i<k&&!halt.why;i++){ msg(TX('pPart',j*k+i+1,k*k)); $('pBar').style.width=(100*(j*k+i)/(k*k+1))+'%';
+        cam.setViewOffset(W,H,W*(i-(k-1)/2),H*(j-(k-1)/2),W,H); cam.updateProjectionMatrix(); await settle(halt);
+        if(PG.gpuMB) gpuPeak=Math.max(gpuPeak,PG.gpuMB());
+        // the GPU guard closed a sheet: the parts would not match, so the poster stops
+        if(PG.sheets.map(s=>s.no).join()!==open0) halt.why='dropped';
+        if(halt.why) break;
+        cam.setViewOffset(W,H,W*(i-(k-1)/2),H*(j-(k-1)/2),W,H); cam.updateProjectionMatrix(); renderer.render(scene,cam);
+        // the paper of the margin: the drawing's own paper, read from the first part's corner
+        if(i===0&&j===0){ const c=document.createElement('canvas'); c.width=c.height=1; const cg=c.getContext('2d'); cg.drawImage(cv,2,2,1,1,0,0,1,1); const p=cg.getImageData(0,0,1,1).data;
+          paper='rgb('+p[0]+','+p[1]+','+p[2]+')'; if(m){ g.fillStyle=paper; g.fillRect(0,0,OW,OH); } }
+        g.drawImage(cv,m+i*W,m+j*H);
+        if(f){ placeLabels(); await frames(1); grab(found,m+i*W,m+j*H,sx,cvR); } }
+    } finally { cam.clearViewOffset(); if(PG.camBase.off===cb0.off*k) PG.camBase=cb0; view.zoom=z0; cam.zoom=cz0; view.target.copy(t0); view.goal.copy(g0); cam.updateProjectionMatrix();
+      POSTER.busy=false; document.body.classList.remove('posterOn'); PG.posterGpu={before:+gpu0.toFixed(1), peak:+gpuPeak.toFixed(1), after:+(PG.gpuMB?PG.gpuMB():0).toFixed(1)}; }
+    if(halt.why){ stop=null; ui('done'); msg(TX(halt.why==='dropped'?'pDropped':'pCancelled')); PG.posterDone={cancelled:halt.why}; return; }
+    msg(TX('pNamesT')); $('pBar').style.width=(100*k*k/(k*k+1))+'%'; await frames(2);
+    if(f){ g.save(); g.beginPath(); g.rect(m,m,W*k,H*k); g.clip(); drawNames(g,found,f,sx,paper); g.restore(); }
+    const s=W*k/1400, T=$('pT').value.trim(), Sb=$('pS').value.trim(), cred=credit(), ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#16325f',
+      fam=getComputedStyle(document.body).fontFamily;
+    // the ink of the frame and the title: the drawing's ink (light on the Night and Cyanotype papers)
+    const dark=(()=>{ const p=(paper.match(/\d+/g)||[255,255,255]).map(Number); return 0.299*p[0]+0.587*p[1]+0.114*p[2]<128; })();
+    g.fillStyle=g.strokeStyle=dark?'#e4ecfa':ink;
+    if(m){ g.lineWidth=Math.max(1,1.2*s); g.strokeRect(m-0.5*g.lineWidth,m-0.5*g.lineWidth,W*k+g.lineWidth,H*k+g.lineWidth); }
+    // a line set in a size, narrowed to fit the width it has
+    const fit=(t,wt,px,w)=>{ g.font=wt+' '+px+'px '+fam; const mw=g.measureText(t).width; if(mw>w&&w>0) g.font=wt+' '+(px*w/mw)+'px '+fam; };
+    if(titled){
+      // with the margin: the title in the bottom band, the name left and the credit right; edge to edge: bottom right on the drawing
+      if(m){ const y=m+H*k+(OH-m-H*k)*0.42; g.textBaseline='alphabetic'; g.textAlign='left'; fit(L10N.ko()?T:T.toUpperCase(),600,Math.round(26*s),W*k*0.55); g.fillText(L10N.ko()?T:T.toUpperCase(),m,y);
+        fit(Sb,400,Math.round(15*s),W*k*0.45); g.fillText(Sb,m,y+24*s); g.textAlign='right'; fit(cred,400,Math.round(11*s),W*k*0.5); g.globalAlpha=.8; g.fillText(cred,m+W*k,y+24*s); g.globalAlpha=1; }
+      else { g.textAlign='right'; g.textBaseline='alphabetic'; fit(L10N.ko()?T:T.toUpperCase(),600,Math.round(22*s),W*k*0.6); g.fillText(L10N.ko()?T:T.toUpperCase(),OW-28*s,OH-70*s);
+        fit(Sb,400,Math.round(13*s),W*k*0.6); g.fillText(Sb,OW-28*s,OH-48*s); fit(cred,400,Math.round(11*s),W*k*0.8); g.fillText(cred,OW-28*s,OH-26*s); } }
+    msg(TX('pMaking',OW,OH)); await frames(2);
+    out.toBlob(b=>{ stop=null; ui('done'); if(!b){ msg(TX('pTooBig')); PG.posterDone={failed:true}; return; }
+      if(url) URL.revokeObjectURL(url); blob=b; url=URL.createObjectURL(b); $('posterImg').src=url; $('posterOpen').href=$('posterDl').href=url;
+      const sheet=$('tbSheet').textContent.trim().replace(/[^A-Za-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');
+      $('posterDl').download='seoul-in-pencil'+(sheet?'-'+sheet:'')+'-'+k+'x.png'; $('posterDl').hidden=false; $('posterOpen').hidden=!!dlNs;
+      msg(TX('pReady',OW,OH,(b.size/1048576).toFixed(1),cm(OW),cm(OH)));
+      PG.posterDone={w:OW,h:OH,mb:+(b.size/1048576).toFixed(2),names:found.size,file:$('posterDl').download}; $('posterDl').focus(); },'image/png'); }
+  on($('pGo'),'click',()=>{ PG.posterDone=null; poster(); });
+  on($('posterStop'),'click',()=>{ if(stop) stop('cancel'); });
+  // in the claude.ai viewer the save goes through the capability, called in the click itself; elsewhere the link downloads as it is
+  on($('posterDl'),'click',e=>{ if(!dlNs||!blob) return; e.preventDefault();
+    dlNs.save({filename:$('posterDl').download,data:blob}).then(()=>msg(TX('pSaved')),er=>{ const c=er&&er.code;
+      msg(TX(c==='declined'?'pDeclined':c==='too_large'?'pSaveBig':c==='rate_limited'?'pDeclined':'pSaveNo')); }); });
+  const closeBox=()=>{ $('posterBox').hidden=true; };
+  on($('posterClose'),'click',closeBox);
+  // while a poster is drawn no key reaches the page (Escape cancels it); once it is ready Escape closes the box
+  on(window,'keydown',e=>{ if($('posterBox').hidden) return;
+    if(e.key==='Escape'){ if(POSTER.busy){ if(stop) stop('cancel'); } else closeBox(); e.preventDefault(); e.stopImmediatePropagation(); }
+    else if(POSTER.busy){ e.preventDefault(); e.stopImmediatePropagation(); } },true);
+  PG.poster=poster; PG.posterOpt=opt; }
 function frame(now){ requestAnimationFrame(frame); const hs=PG.host; if(!hs) return;   // no sheet open (between a sheet's stop and the next one's first frame): the canvas keeps its last frame
   const real=Math.max(0,(now-last)/1000), dt=Math.min(0.05,real); last=now;
   each(s=>s.pre(real));
@@ -1671,7 +1895,7 @@ function frame(now){ requestAnimationFrame(frame); const hs=PG.host; if(!hs) ret
   U.uSunV.value.set(-0.55,0.75,0.35); }   // E6 S1: the studio sun is fixed to the viewer, so its view vector is the constant
     else U.uSunV.value.copy(SUN.w).applyQuaternion(cam.quaternion.clone().invert());   // E6 S3; sun fix: SUN.w is set by sunSync, in the world
     const Lw=SUN.w, k=0.5/Math.max(Lw.y,0.3); U.uSun.value.set(-Lw.x*k,-Lw.z*k); }
-  each(s=>s.step(dt,now));
+  if(!POSTER.busy) each(s=>s.step(dt,now));
   tbEl.classList.toggle('mini',cam.zoom>defaultZoom()*1.4);   // close up, the title block shrinks to its title line
   { const ck=cam.zoom.toFixed(3)+'|'+view.az.toFixed(3)+'|'+view.target.x.toFixed(2)+'|'+view.target.z.toFixed(2);
   if(ck!==tipKey){ tipKey=ck;
