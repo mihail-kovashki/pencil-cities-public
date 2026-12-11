@@ -573,6 +573,11 @@ const STR={
   noteR:{en:'Floors from the MOLIT building register; height estimated from the floor count.', ko:'층수는 국토교통부 건축물대장에서, 높이는 층수로 추정했습니다.'},
   noteS:{en:'Height from S-Map, Seoul.', ko:'높이: 서울특별시 S-Map.'},
   noteX:{en:'Height set by hand from photos, the satellite or S-Map.', ko:'높이는 사진, 위성 사진 또는 S-Map을 보고 손으로 정했습니다.'},
+  // e24-build/vo09: a village hanok whose height comes from the building data (after its English note from the sheet's data)
+  hkData:{en:'its height, {0} m to the ridge, is from the building data (register or S-Map); eave {1} m.', ko:'높이 {0} m(용마루까지)는 건물 데이터(건축물대장 또는 S-Map)에서 왔고, 처마 높이는 {1} m입니다.'},
+  hkDataLow:{en:'the building data (register or S-Map) give {0} m to the top, less than a hanok roof over a 2.6 m eave, so it is drawn with that eave, ridge {1} m.', ko:'건물 데이터(건축물대장 또는 S-Map)의 높이 {0} m는 2.6 m 처마 위 한옥 지붕보다 낮아, 그 처마로 그렸습니다. 용마루 {1} m.'},
+  hkCap1:{en:' Eave capped to one storey.', ko:' 처마는 단층 높이로 제한했습니다.'},
+  hkCap2:{en:' Eave capped to two storeys.', ko:' 처마는 2층 높이로 제한했습니다.'},
   noteOsm:{en:'Height and floors from OpenStreetMap.', ko:'높이와 층수: OpenStreetMap.'}
 };
 // a few cards give their floors in words (the sheets' landmark code); keyed by the English
@@ -2954,16 +2959,28 @@ function hkWallFace(Q,L,sg,sty,ZW,ad,dl,of){ if(!sty) return; const f=(s0,z0,s1,
 // end, as the palace wings of E4.7). Walls carry a tiled coping; the gate is a small roofed gate in the wall, or a door bay in a gate wing
 // e23-build/eave (pc-hgdg, MiKo cmsg_01NnPG677wnp4sq4e2MozMyiSMrY33RsonEgikm92JNuG6, "lower hanok eaves to 2.6 m"): a village hanok
 // at the one-storey default eave (VH_DEF, prep's b.h from area data village_hanok.eave, 2.9 m on every sheet) is drawn with its eave at
-// VH_EAVE, and its card's note names that eave; a hanok whose b.h comes from register floors or other real data keeps it
-function villageHanok(b,id,dl,inf){ const VH_DEF=2.9, VH_EAVE=2.6, lowE=Math.abs(b.h-VH_DEF)<0.005, hk=b.hk, D=Math.min(hk.D,4.5), ZB=0.45, ZE=lowE?VH_EAVE:b.h, RH=0.45*D+0.5, T=1, af=[id,0,T,0], ar=[id,0,T,2], ad=[id,0,T,7], aff=[id,0,T,7.25],
+// VH_EAVE, and its card's note names that eave
+// e24-build/vo09 (pc-vo09, review E1 in checkups/hanok-look-v1-hanok-review-findings.md): a hanok whose b.h comes from real data (area
+// height_fix: the building register's height or S-Map's, both to the top of the roof) reads it as the ridge, so its eave is b.h less the
+// hip-and-gable rise RH, never under VH_EAVE; its card says where the height is from. Rows too tall for a one-storey hanok are left out in
+// area data (a19 village_hanok 'exclude') and drawn as their own type
+// vo09 round 2 (hanok review "pc-vo09 fix" V1): the eave is capped by the data's storeys (b.f): one storey at most 3.5 m, two at most
+// 5.5 m (VH_CAP), as a hanok's eave follows its storeys, not a height that may have caught the slope or a neighbour; the card keeps the
+// data height and says where the cap binds. Its sentences are i18n keys (hkData, hkDataLow, hkCap1, hkCap2), filled in when the card opens
+function villageHanok(b,id,dl,inf){ const VH_DEF=2.9, VH_EAVE=2.6, VH_CAP=[3.5,5.5], lowE=Math.abs(b.h-VH_DEF)<0.005, hk=b.hk, D=Math.min(hk.D,4.5), ZB=0.45, RH=0.45*D+0.5, nF=Math.min(2,Math.max(1,b.f|0)), ZD=Math.max(VH_EAVE,b.h-RH), ZE=lowE?VH_EAVE:Math.min(VH_CAP[nF-1],ZD), T=1, af=[id,0,T,0], ar=[id,0,T,2], ad=[id,0,T,7], aff=[id,0,T,7.25],
     om={over:0,strokes:1,jit:0.012,w:0.6}, of={over:0,strokes:1,jit:0.01,w:0.35}, C=centroid(b.p), wu=[];
-  inf.kind='hanok'; inf.storeys=1; inf.en=inf.en||'Village hanok'; inf.h=Math.max(inf.h,ZE+RH);
+  inf.kind='hanok'; inf.storeys=lowE?1:nF; inf.en=inf.en||'Village hanok'; inf.h=Math.max(inf.h,ZE+RH);
   // e23-build/eave (hanok look build pc-hkmb; study pc-qres reviewed in checkups/hanok-look-review-findings.md): per house, the courtyard
   // walls' outer face (review F5): square-cut granite base (sagoseok) on 45%, brick base on 25%, plaster as before on the rest, tile-ring
   // walls (kkotdam) only on lots over 200 m2 (a fifth of them); a raised gate (sosuldaemun) only on lots over 330 m2 (F4); gw, the gate wing
   const fa_=Math.abs(area2(b.p)), wr=nh(C[0],C[1],72), wsty=(fa_>200&&wr<0.2)?2:wr<0.45?1:wr<0.7?3:0, gr=nh(C[0],C[1],73), big=fa_>330;
   const gw=hk.g&&b.ap&&b.ap[2]===1?hk.w.reduce((m,w)=>{ const d=Math.hypot((w[0]+w[2])/2-hk.g[0],(w[1]+w[3])/2-hk.g[1]); return !m||d<m[1]?[w,d]:m; },null)[0]:null;
   if(lowE&&inf.note) inf.note=inf.note.replace('eave 2.9 m','eave '+VH_EAVE.toFixed(1)+' m');
+  // vo09: a data height's card names it instead of the typical heights (the drawn ridge is higher only where the data's is under a 2.6 m
+  // eave's); inf.hkd holds the i18n key and its numbers, and the card (cNote) adds the sentence in the page's language
+  else if(inf.note&&/heights are typical \([^)]*\), not measured\./.test(inf.note)){ inf.note=inf.note.replace(/heights are typical \([^)]*\), not measured\./,'');
+    inf.hkd=b.h-RH>=VH_EAVE?['hkData',b.h.toFixed(1),ZE.toFixed(1)]:['hkDataLow',b.h.toFixed(1),(ZE+RH).toFixed(1)];
+    if(ZE<ZD-0.005) inf.hkc=nF===1?'hkCap1':'hkCap2'; }
   const frontN=(A,B,u)=>{ let n=[-u[1],u[0]];
   const mid=[(A[0]+B[0])/2,(A[1]+B[1])/2], toC=[C[0]-mid[0],C[1]-mid[1]];   // which long side faces the courtyard (towards the house's middle); a one-wing house turns its front south
     if(hk.pl==='一'||Math.hypot(...toC)<0.8){ if(n[1]>0) n=[-n[0],-n[1]]; } else if(n[0]*toC[0]+n[1]*toC[1]<0) n=[-n[0],-n[1]]; return n; };
@@ -14342,7 +14359,7 @@ function select(id,quiet){   // quiet: another sheet's building is selected, the
   const ft=inf.floorsText&&L10N.ko()&&L10N.FLOORS_KO[inf.floorsText]||inf.floorsText;
   const st=inf.storeys||inf.floors; $('cFloors').textContent=ft||st+(inf.kind==='traditional'&&st===1&&!/문$/.test(inf.n||'')?TX('singleHall'):'')+(inf.tower?TX('tower',inf.tower):'');
   $('cHeight').textContent=inf.h.toFixed(inf.h<20?1:0)+' m'; $('cArea').textContent=Math.round(inf.sa!=null&&Math.abs(inf.area-inf.sa)<0.01?(inf.ga||inf.ra):inf.area).toLocaleString()+' m²';
-  $('cNote').textContent=inf.note?inf.note:inf.est?TX('noteEst'):(inf.kind==='traditional'?TX('noteTrad'):TX(HSRC[inf.hs]||'noteOsm'));
+  $('cNote').textContent=inf.note?inf.note+(inf.hkd?TX(...inf.hkd)+(inf.hkc?TX(inf.hkc):''):''):inf.est?TX('noteEst'):(inf.kind==='traditional'?TX('noteTrad'):TX(HSRC[inf.hs]||'noteOsm'));
   if(inf.note&&L10N.ko()) $('cNote').lang='en'; else $('cNote').removeAttribute('lang');
   if(U.uCutAll.value<0.5) PG.syncCut();
 }
