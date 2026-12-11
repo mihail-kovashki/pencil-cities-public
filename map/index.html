@@ -2891,23 +2891,79 @@ function hipRoof(rr, z, rh, a, delay, hipFactor, flat, opt){
     sk(R1,R2,a,delay,{over:0.2,strokes:1,jit:0.02,w:0.9});
     for(const s2 of [-1,1]) sk([R1[0]+nx*0.45*s2,R1[1]+ny*0.45*s2,R1[2]-0.12],[R2[0]+nx*0.45*s2,R2[1]+ny*0.45*s2,R2[2]-0.12],[a[0],a[1],a[2],7],delay+0.05,{over:0,strokes:1,jit:0.02,w:0.55});
     return; }
-  // ridge: a raised double line ending in upturned ornaments
-  const up=opt.white?0.6:0.35;
-  sk(R1,R2,a,delay,{over:0.8});
+  // ridge: a raised double line ending in upturned ornaments; e23-build/eave opt.horn scales the ornaments (village hanok 0.4, review G3)
+  const up=opt.white?0.6:0.35, hz_=opt.horn!=null?opt.horn:1;
+  sk(R1,R2,a,delay,{over:0.8*hz_});
   if(opt.white) sk([R1[0],R1[1],R1[2]+0.3],[R2[0],R2[1],R2[2]+0.3],a,delay,{over:0.2,strokes:2,jit:0.02,w:1.1});
   sk([R1[0],R1[1],R1[2]+up],[R2[0],R2[1],R2[2]+up],a,delay,{over:0.3,strokes:1,jit:0.03});
   if(!flat) for(const [Ra,Rb] of [[R1,R2],[R2,R1]]){ if(((oe&1)&&Ra===R1)||((oe&2)&&Ra===R2)) continue; const L=Math.hypot(Rb[0]-Ra[0],Rb[1]-Ra[1])||1, ux=(Ra[0]-Rb[0])/L, uy=(Ra[1]-Rb[1])/L;
-    sk([Ra[0],Ra[1],Ra[2]+up],[Ra[0]+ux*0.5,Ra[1]+uy*0.5,Ra[2]+up+0.9],a,delay+0.2,{over:0,strokes:1,jit:0.02});
-    sk([Ra[0]+ux*0.5,Ra[1]+uy*0.5,Ra[2]+up+0.9],[Ra[0]-ux*0.1,Ra[1]-uy*0.1,Ra[2]+up+0.75],a,delay+0.2,{over:0,strokes:1,jit:0.02}); }
+    sk([Ra[0],Ra[1],Ra[2]+up],[Ra[0]+ux*0.5*hz_,Ra[1]+uy*0.5*hz_,Ra[2]+up+0.9*hz_],a,delay+0.2,{over:0,strokes:1,jit:0.02});
+    sk([Ra[0]+ux*0.5*hz_,Ra[1]+uy*0.5*hz_,Ra[2]+up+0.9*hz_],[Ra[0]-ux*0.1,Ra[1]-uy*0.1,Ra[2]+up+0.75*hz_],a,delay+0.2,{over:0,strokes:1,jit:0.02}); }
 }
 
+// e23-build/eave (hanok look build pc-hkmb, from the hanok variety study pc-qres, studies/poc-hanok/hanok_variety.js): a gable roof (matbae) for village hanok. rr is the roof's outline (eaves included), z the eave height, rh the
+// rise to the ridge. The ridge runs the full length; each free end has a boarded gable (pungpan) standing on the wall line opt.ins in from the
+// verge, and white bargeboards along the verge. opt.open: a point by one end, where the wing runs into a main roof (no gable there). opt.D:
+// the wing's depth, for the gable's width
+function gableRoof(rr,z,rh,a,delay,opt){ opt=opt||{};
+  let [A,B,C,D]=rr; if(area2(rr)<0){ [A,B,C,D]=[A,D,C,B]; }
+  let ab=Math.hypot(B[0]-A[0],B[1]-A[1]), bc=Math.hypot(C[0]-B[0],C[1]-B[1]);
+  if(bc>ab){ [A,B,C,D]=[B,C,D,A]; [ab,bc]=[bc,ab]; }
+  const u=[(B[0]-A[0])/ab,(B[1]-A[1])/ab], O=centroid([A,B,C,D]), mAB=[(A[0]+B[0])/2-O[0],(A[1]+B[1])/2-O[1]], mL=Math.hypot(...mAB)||1, n=[mAB[0]/mL,mAB[1]/mL];
+  const R1=[O[0]-u[0]*ab/2,O[1]-u[1]*ab/2,z+rh], R2=[O[0]+u[0]*ab/2,O[1]+u[1]*ab/2,z+rh];
+  const oe=opt.open?(((opt.open[0]-O[0])*u[0]+(opt.open[1]-O[1])*u[1])>0?2:1):0, lift=opt.lift||0.3, N=8, b=[delay,z+rh,0,3], ad=[a[0],a[1],a[2],7];
+  const eave=(s,e,ks,ke)=>{ const out=[]; for(let i=0;i<=N;i++){ const t=i/N; out.push([s[0]+(e[0]-s[0])*t,s[1]+(e[1]-s[1])*t,z+lift*(t<0.5?ks:ke)*Math.pow(Math.abs(2*t-1),2.2)]); } return out; };
+  const RL=(R,Q,t)=>[R[0]+(Q[0]-R[0])*t,R[1]+(Q[1]-R[1])*t,R[2]];
+  // the two slopes: A to B under R1 to R2, C to D under R2 to R1; an open end's corners stay level
+  for(const [s,e,Rs,Re,ks,ke] of [[A,B,R1,R2,(oe&1)?0:1,(oe&2)?0:1],[C,D,R2,R1,(oe&2)?0:1,(oe&1)?0:1]]){ const P=eave(s,e,ks,ke);
+    for(let i=0;i<N;i++){ const r0=RL(Rs,Re,i/N), r1=RL(Rs,Re,(i+1)/N); tri(V(...P[i]),V(...P[i+1]),V(...r1),a,b); tri(V(...P[i]),V(...r1),V(...r0),a,b); }
+    for(let i=0;i<N;i++) sk(P[i],P[i+1],a,delay,{over:0.05,strokes:1,jit:0.05});
+    sk([P[0][0],P[0][1],P[0][2]-0.25],[P[N][0],P[N][1],P[N][2]-0.25],a,delay,{over:0,strokes:1,jit:0.04,w:0.6});
+    // the verges: white bargeboards from each free corner to the ridge
+    if(ks) sk(P[0],Rs,a,delay+0.1,{over:0.15,strokes:2,jit:0.02}); if(ke) sk(P[N],Re,a,delay+0.1,{over:0.15,strokes:2,jit:0.02});
+    // tile rows down the slope, fine detail
+    const rows=Math.max(4,Math.round(ab/(opt.row||0.8)));
+    for(let i=1;i<rows;i++){ const t=i/rows, f=t*N, j=Math.min(N-1,Math.floor(f)), g=f-j, E=[P[j][0]+(P[j+1][0]-P[j][0])*g,P[j][1]+(P[j+1][1]-P[j][1])*g,P[j][2]+(P[j+1][2]-P[j][2])*g+0.04], Q=RL(Rs,Re,t);
+      sk(E,[E[0]+(Q[0]-E[0])*0.94,E[1]+(Q[1]-E[1])*0.94,E[2]+(Q[2]+0.04-E[2])*0.94],ad,delay+0.15,{over:0,strokes:1,jit:0.03,w:0.75}); } }
+  // each free end's gable on the wall line, boarded (pungpan): a pentagon under the two slopes
+  const ins=opt.ins!=null?opt.ins:0.9, hd=Math.min((opt.D||bc-1.8)/2,bc/2-0.2), zr=z+rh*(1-hd/(bc/2));
+  for(const [k,sg] of [[1,-1],[2,1]]){ if(oe&k) continue; const W=[O[0]+u[0]*sg*(ab/2-ins),O[1]+u[1]*sg*(ab/2-ins)], P=(d,zz)=>[W[0]+n[0]*d,W[1]+n[1]*d,zz];
+    const L0=P(-hd,z), L1=P(hd,z), L1t=P(hd,zr), L0t=P(-hd,zr), Ap=P(0,z+rh-0.1);
+    tri(V(...L0),V(...L1),V(...L1t),a,b); tri(V(...L0),V(...L1t),V(...L0t),a,b); tri(V(...L0t),V(...L1t),V(...Ap),a,b);
+    sk(L0,L1,a,delay+0.1,{over:0.1,strokes:1,jit:0.02}); sk(L0t,Ap,a,delay+0.1,{over:0.05,strokes:1,jit:0.02,w:0.8}); sk(L1t,Ap,a,delay+0.1,{over:0.05,strokes:1,jit:0.02,w:0.8});
+    for(let d=-hd+0.32;d<hd-0.1;d+=0.32){ const zt=z+rh*(1-Math.abs(d)/(bc/2))-0.12; sk(P(d,z-0.25),P(d,zt),a,delay+0.2,{over:0,strokes:1,jit:0.02,w:0.85}); }
+    sk(P(-hd,z-0.25),P(hd,z-0.25),a,delay+0.2,{over:0,strokes:1,jit:0.02,w:0.85}); }
+  // the ridge (yongmaru): a band of two lines 0.35 m apart, sagging slightly between its ends, closed at each free end with a small raised
+  // end tile (mangwa), as the hip-and-gable ridges read (review r1 F3); opt.soft (round 5, G3) keeps the ends low and short
+  const up=0.35, sag=Math.min(0.12,ab*0.006), RM=(t,dz)=>[R1[0]+(R2[0]-R1[0])*t,R1[1]+(R2[1]-R1[1])*t,R1[2]+dz-sag*4*t*(1-t)];
+  for(const dz of [0,up]){ for(let i=0;i<4;i++) sk(RM(i/4,dz),RM((i+1)/4,dz),a,delay,{over:i===0||i===3?(opt.soft?0.1:0.3):0.02,strokes:dz?1:2,jit:0.03}); }
+  for(const [t,k] of [[0,1],[1,2]]){ if(oe&k) continue; sk(RM(t,0),RM(t,up+(opt.soft?0.05:0.15)),a,delay+0.15,{over:0,strokes:1,jit:0.02,w:1.1}); }
+}
+// e23-build/eave (from the study pc-qres): a courtyard wall's outer face (review r1 F5), picked per house: 0 plastered (as now), 1 a base of square-cut granite (sagoseok,
+// blocks about 0.3 m laid in a neat grid, three courses) with plaster above, 3 a brick base (courses 0.15 m, a header line every third)
+// with plaster above, 2 (large lots only) a patterned band of tile rings under the coping (kkotdam). Q(s,d,z) is the wall frame, L its
+// length, sg the outer side
+function hkWallFace(Q,L,sg,sty,ZW,ad,dl,of){ if(!sty) return; const f=(s0,z0,s1,z1,w)=>sk(Q(s0,sg*0.16,z0),Q(s1,sg*0.16,z1),ad,dl+0.15,{over:0,strokes:1,jit:0.02,w:w||0.45});
+  if(sty===1){ const zt=0.95; f(0,zt,L,zt,0.6); for(let r=0;r<3;r++){ const z0=0.05+r*0.3; if(r) f(0,z0,L,z0); for(let s=(r%2)*0.15+0.3;s<L-0.1;s+=0.3) f(s,z0,s,z0+0.3); } return; }
+  if(sty===3){ const zt=0.9; f(0,zt,L,zt,0.6); for(let z=0.2;z<zt-0.05;z+=0.15) f(0,z,L,z,0.35); return; }
+  const za=ZW-0.75, zb=ZW-0.2; sk(Q(0,sg*0.16,za),Q(L,sg*0.16,za),ad,dl+0.15,of); sk(Q(0,sg*0.16,zb),Q(L,sg*0.16,zb),ad,dl+0.15,of);
+  for(let s=0.5;s<L-0.4;s+=0.7){ const m=(za+zb)/2, r=0.17; for(let k=0;k<6;k++){ const a0=k*Math.PI/3, a1=(k+1)*Math.PI/3; sk(Q(s+r*Math.cos(a0),sg*0.16,m+r*Math.sin(a0)),Q(s+r*Math.cos(a1),sg*0.16,m+r*Math.sin(a1)),ad,dl+0.2,{over:0,strokes:1,jit:0.01,w:0.4}); } } }
 // E5.2 village hanok (plans/e5-bukchon.md E5.2): prep lays each one out from its footprint (b.hk: plan, wing depth D, wings as body and roof
 // centre lines with their joined ends, courtyard walls, gate). A wing is a stone plinth, plastered walls, a courtyard front of posts and lattice
 // doors (or the south front of a one-wing house), and a hip-and-gable giwa roof; a side wing's roof runs into the main roof as a gable (open
 // end, as the palace wings of E4.7). Walls carry a tiled coping; the gate is a small roofed gate in the wall, or a door bay in a gate wing
-function villageHanok(b,id,dl,inf){ const hk=b.hk, D=hk.D, ZB=0.45, ZE=b.h, RH=0.45*D+0.5, T=1, af=[id,0,T,0], ar=[id,0,T,2], ad=[id,0,T,7], aff=[id,0,T,7.25],
+// e23-build/eave (pc-hgdg, MiKo cmsg_01NnPG677wnp4sq4e2MozMyiSMrY33RsonEgikm92JNuG6, "lower hanok eaves to 2.6 m"): a village hanok
+// at the one-storey default eave (VH_DEF, prep's b.h from area data village_hanok.eave, 2.9 m on every sheet) is drawn with its eave at
+// VH_EAVE, and its card's note names that eave; a hanok whose b.h comes from register floors or other real data keeps it
+function villageHanok(b,id,dl,inf){ const VH_DEF=2.9, VH_EAVE=2.6, lowE=Math.abs(b.h-VH_DEF)<0.005, hk=b.hk, D=Math.min(hk.D,4.5), ZB=0.45, ZE=lowE?VH_EAVE:b.h, RH=0.45*D+0.5, T=1, af=[id,0,T,0], ar=[id,0,T,2], ad=[id,0,T,7], aff=[id,0,T,7.25],
     om={over:0,strokes:1,jit:0.012,w:0.6}, of={over:0,strokes:1,jit:0.01,w:0.35}, C=centroid(b.p), wu=[];
   inf.kind='hanok'; inf.storeys=1; inf.en=inf.en||'Village hanok'; inf.h=Math.max(inf.h,ZE+RH);
+  // e23-build/eave (hanok look build pc-hkmb; study pc-qres reviewed in checkups/hanok-look-review-findings.md): per house, the courtyard
+  // walls' outer face (review F5): square-cut granite base (sagoseok) on 45%, brick base on 25%, plaster as before on the rest, tile-ring
+  // walls (kkotdam) only on lots over 200 m2 (a fifth of them); a raised gate (sosuldaemun) only on lots over 330 m2 (F4); gw, the gate wing
+  const fa_=Math.abs(area2(b.p)), wr=nh(C[0],C[1],72), wsty=(fa_>200&&wr<0.2)?2:wr<0.45?1:wr<0.7?3:0, gr=nh(C[0],C[1],73), big=fa_>330;
+  const gw=hk.g&&b.ap&&b.ap[2]===1?hk.w.reduce((m,w)=>{ const d=Math.hypot((w[0]+w[2])/2-hk.g[0],(w[1]+w[3])/2-hk.g[1]); return !m||d<m[1]?[w,d]:m; },null)[0]:null;
+  if(lowE&&inf.note) inf.note=inf.note.replace('eave 2.9 m','eave '+VH_EAVE.toFixed(1)+' m');
   const frontN=(A,B,u)=>{ let n=[-u[1],u[0]];
   const mid=[(A[0]+B[0])/2,(A[1]+B[1])/2], toC=[C[0]-mid[0],C[1]-mid[1]];   // which long side faces the courtyard (towards the house's middle); a one-wing house turns its front south
     if(hk.pl==='一'||Math.hypot(...toC)<0.8){ if(n[1]>0) n=[-n[0],-n[1]]; } else if(n[0]*toC[0]+n[1]*toC[1]<0) n=[-n[0],-n[1]]; return n; };
@@ -2960,7 +3016,13 @@ function villageHanok(b,id,dl,inf){ const hk=b.hk, D=hk.D, ZB=0.45, ZE=b.h, RH=0
     const RA=[w[4],w[5]], RB=[w[6],w[7]], op=w[8], s0=(op&1)?0:0.9, s1=(op&2)?0:0.9, Lr=Math.hypot(RB[0]-RA[0],RB[1]-RA[1])+s0+s1, Wr=D+1.8;
     const rc=[(RA[0]+RB[0])/2+u[0]*(s1-s0)/2,(RA[1]+RB[1])/2+u[1]*(s1-s0)/2], join=op&&Lr>Wr+0.2;
     const rr=ccw(rectOf(rc,u,join?Lr:Math.max(Lr,Wr+0.3),Wr));
-    hipRoof(rr,ZE,RH,ar,dl+0.2,0.62,false,{row:0.8,lift:0.45,ov:0.5,both:join&&op===3,open:join&&op!==3?(op&1?RA:RB):null}); }
+    // e23-build/eave: the roof goes with the wing's role (review F1, F2, R2-1): the gate wing gable; a wing end with no room (prep's hk.ge)
+    // gable; a small one-wing house (under 7 m, an outbuilding) gable; a side wing whose free end faces the gate side gable; else
+    // hip-and-gable, never a full hip on a house; a wing joined at both ends as before. Softer roofs (G2, G3): the gable rises
+    // 0.27 (D + 1.8), the hip-and-gable corners lift 0.25 and overshoot 0.2, its ridge ornaments at 0.4
+    let rs=0; if(w===gw) rs=1; else if(hk.ge&&hk.ge[hk.w.indexOf(w)]) rs=1; else if(!op) rs=hk.pl==='一'&&Lb<7?1:0; else if(op!==3&&hk.g){ const F=op&1?RB:RA, O_=op&1?RA:RB, l_=Math.hypot(F[0]-O_[0],F[1]-O_[1])||1; rs=((F[0]-O_[0])*hk.g[2]+(F[1]-O_[1])*hk.g[3])/l_>0.5?1:0; }
+    if(rs===1&&!(join&&op===3)) gableRoof(rr,ZE,0.27*(D+1.8),ar,dl+0.2,{row:0.8,lift:0.2,soft:true,D,open:join?(op&1?RA:RB):null});
+    else hipRoof(rr,ZE,RH,ar,dl+0.2,0.62,false,{row:0.8,lift:0.25,ov:0.2,horn:0.4,both:join&&op===3,open:join&&op!==3?(op&1?RA:RB):null}); }
   // courtyard walls: a plastered wall with a stone base and a tiled coping
   for(const s of hk.wl){ const p=[s[0],s[1]], q=[s[2],s[3]], L=Math.hypot(q[0]-p[0],q[1]-p[1]);
   if(L<0.8) continue;
@@ -2970,14 +3032,22 @@ function villageHanok(b,id,dl,inf){ const hk=b.hk, D=hk.D, ZB=0.45, ZE=b.h, RH=0
     for(const sg of [1,-1]){ tri(V(...Q(0,sg*0.4,ZW-0.05)),V(...Q(L,sg*0.4,ZW-0.05)),V(...Q(L,0,ZW+0.35)),ar,[dl,ZW+0.35,0,3]);
     tri(V(...Q(0,sg*0.4,ZW-0.05)),V(...Q(L,0,ZW+0.35)),V(...Q(0,0,ZW+0.35)),ar,[dl,ZW+0.35,0,3]);
       sk(Q(0,sg*0.4,ZW-0.05),Q(L,sg*0.4,ZW-0.05),ar,dl+0.05,om); sk(Q(0,sg*0.16,0.6),Q(L,sg*0.16,0.6),ad,dl+0.1,of); }
+    hkWallFace(Q,L,(m[0]-C[0])*v[0]+(m[1]-C[1])*v[1]>0?1:-1,wsty,ZW,ad,dl,of);
     sk(Q(0,0,ZW+0.35),Q(L,0,ZW+0.35),ar,dl+0.05,{over:0.1,strokes:2,jit:0.02}); }
   // the gate
   if(hk.g){ const g=[hk.g[0],hk.g[1]], n=[hk.g[2],hk.g[3]], ug=[-n[1],n[0]], gt=b.ap&&b.ap[2], Pg=(s2,d,z)=>[g[0]+ug[0]*s2+n[0]*d,g[1]+ug[1]*s2+n[1]*d,z];
-    if(gt===0){ hipRoof(ccw(rectOf([g[0]+n[0]*0.1,g[1]+n[1]*0.1],ug,3.0,1.7)),2.45,0.85,ar,dl+0.25,0.62,false,{row:0.8,lift:0.25,ov:0.5});
+    if(gt===0){ const gR=ccw(rectOf([g[0]+n[0]*0.1,g[1]+n[1]*0.1],ug,3.0,1.7));
+      // e23-build/eave: a roofed gate in the wall gets a gable roof on about half the houses
+      if(gr<0.5) gableRoof(gR,2.45,0.85,ar,dl+0.25,{row:0.8,lift:0.15,ins:0.35,D:0.9}); else hipRoof(gR,2.45,0.85,ar,dl+0.25,0.62,false,{row:0.8,lift:0.25,ov:0.5});
       for(const s2 of [-1.15,1.15]) sk(Pg(s2,0.2,0),Pg(s2,0.2,2.4),ad,dl+0.2,om);   // gate posts
       for(const [sa,sb] of [[-1.0,0],[0,1.0]]){ for(const [x0,z0,x1,z1] of [[sa,0.15,sb,0.15],[sb,0.15,sb,2.2],[sb,2.2,sa,2.2],[sa,2.2,sa,0.15]]) sk(Pg(x0,0.22,z0),Pg(x1,0.22,z1),ad,dl+0.25,of); }   // the two leaves
       sk(Pg(-1.15,0.2,2.4),Pg(1.15,0.2,2.4),ad,dl+0.25,om); }
-    else { for(const [sa,sb] of [[-0.9,0],[0,0.9]]) for(const [x0,z0,x1,z1] of [[sa,ZB+0.1,sb,ZB+0.1],[sb,ZB+0.1,sb,ZE-0.5],[sb,ZE-0.5,sa,ZE-0.5],[sa,ZE-0.5,sa,ZB+0.1]]) sk(Pg(x0,0.08,z0),Pg(x1,0.08,z1),ad,dl+0.25,of);   // a door bay in the gate wing
+    else {
+      // e23-build/eave: a raised gate (sosuldaemun) in the gate wing of a large lot
+      if(big){ const gc=[g[0]-n[0]*D/2,g[1]-n[1]*D/2]; storey(ccw(rectOf(gc,ug,2.6,D)),ZE-0.1,ZE+0.9,id,0,T,6,-1,dl,{quiet:true});
+      { const P1=ccw(rectOf(gc,ug,2.6,D)); for(let k=0;k<4;k++) sk([...P1[k],ZE+0.9],[...P1[(k+1)%4],ZE+0.9],ad,dl+0.1,om); }
+      gableRoof(ccw(rectOf(gc,ug,3.8,D+1.6)),ZE+0.9,0.45*D+0.2,ar,dl+0.25,{row:0.8,lift:0.3,ins:0.6,D}); }
+      for(const [sa,sb] of [[-0.9,0],[0,0.9]]) for(const [x0,z0,x1,z1] of [[sa,ZB+0.1,sb,ZB+0.1],[sb,ZB+0.1,sb,ZE-0.5],[sb,ZE-0.5,sa,ZE-0.5],[sa,ZE-0.5,sa,ZB+0.1]]) sk(Pg(x0,0.08,z0),Pg(x1,0.08,z1),ad,dl+0.25,of);   // a door bay in the gate wing
       sk(Pg(-1.05,0.08,ZB),Pg(-1.05,0.08,ZE-0.15),ad,dl+0.25,om); sk(Pg(1.05,0.08,ZB),Pg(1.05,0.08,ZE-0.15),ad,dl+0.25,om); } }
 }
 // E4.7 a single-storey palace hall (Sajeongjeon, Gangnyeongjeon, Gyotaejeon): a two-step stone base with a stair at the middle of the south face, a
