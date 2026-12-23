@@ -2726,6 +2726,8 @@ function facade(r0,r1,z0,z1,type0,a,d,opt){
     if(opt.ent&&opt.ent.k===k){ const Lw=Math.hypot(Q0[0]-P0[0],Q0[1]-P0[1]), h=opt.ent.W/2/Lw, lp=(A,B,t)=>[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];   /* E7.2 f2: the entrance bay */
       for(const [t0,t1,lob] of [[0,0.5-h,0],[0.5-h,0.5+h,1],[0.5+h,1,0]]) facade([lp(P0,Q0,t0),lp(P0,Q0,t1)],[lp(P1,Q1,t0),lp(P1,Q1,t1)],z0,z1,type0,a,d,{...opt,ent:null,ef:[ek,'n'],door:0,subK:k,typeFor:lob?(()=>-1):opt.typeFor});
       continue; }
+    // an ordinary house with details (b.vt) draws its own walls; a shop keeps its street front
+    if(opt.vt&&opt.vt.h&&!(opt.vsh&&(ek==='m'||ek==='s'||ek==='a'||k===opt.vt.fr))){ vtWall(P0,Q0,P1,Q1,z0,z1,a,d,opt.vt,k,ek,opt.vfi,{shop:!!opt.vsh}); continue; }
     const type=opt.typeFor?opt.typeFor(ek):(type0===4&&ek==='c'?opt.upper:type0);   // shopfronts only on walls facing a street
     if(type<0) continue;
     const L=Math.hypot(Q0[0]-P0[0],Q0[1]-P0[1]); if(L<2.4) continue;
@@ -2933,6 +2935,74 @@ function pyramid(pts, z0, z1, apex, a, delay, mat){
     sk([p[0],p[1],z0],[q[0],q[1],z0],a,delay,{over:0.6});
   }
 }
+// ---- ordinary buildings: start (pc-1ze5; tools/ordinary.py writes their fields) ----
+// a plain sloping roof on an ordinary house (b.pr: 'g' gable, 'h' hip): straight eaves that follow the walls' own outline, so a five- or
+// six-sided house is covered too, one ridge along the long axis, sheet seams down the slopes. No lifted corners, tile rows or ridge ornaments: not a hanok
+function plainRoof(base,rr,z,rh,gable,a,dl,wm){
+  const R4=ccw(rr.slice(0,4)), u=axisOf(R4), w=[-u[1],u[0]], pts=ccw(base), n=pts.length, C=centroid(R4), ea=0.35, E=offsetRing(pts,ea);
+  const st=p=>[(p[0]-C[0])*u[0]+(p[1]-C[1])*u[1],(p[0]-C[0])*w[0]+(p[1]-C[1])*w[1]], sE=E.map(st), sP=pts.map(st), tm=(Math.min(...sP.map(q=>q[1]))+Math.max(...sP.map(q=>q[1])))/2, hw=Math.max(1,(Math.max(...sP.map(q=>q[1]))-Math.min(...sP.map(q=>q[1])))/2);
+  // where the ridge line leaves the outline: the end edge and the place on it, at both ends
+  const end=(S,sg)=>{ let best=null; for(let k=0;k<n;k++){ const p=S[k],q=S[(k+1)%n], d0=p[1]-tm,d1=q[1]-tm; if((d0>0)===(d1>0)) continue; const s=p[0]+(q[0]-p[0])*d0/(d0-d1); if(!best||s*sg>best[1]*sg) best=[k,s]; } return best; };
+  const e0=end(sE,-1), e1=end(sE,1), g0=end(sP,-1), g1=end(sP,1); if(!e0||!e1||!g0||!g1) return false;
+  // two ends that share a corner leave no room for a gable wall at both: that house gets the hip
+  if((e1[0]-e0[0]+n)%n===1||(e0[0]-e1[0]+n)%n===1) gable=false;
+  const len=e1[1]-e0[1], cut=gable?0:Math.min(hw,len*0.46), sA=e0[1]+cut, sB=e1[1]-cut, zt=z+rh, zl=z-ea*rh/hw*0.6, at=(s,zz)=>[C[0]+u[0]*s+w[0]*tm,C[1]+u[1]*s+w[1]*tm,zz];
+  const RA=at(sA,zt), RB=at(sB,zt), b=[dl,zt,0,5], a7=[a[0],a[1],a[2],7], o={over:0.15,jit:0.04,strokes:1}, ol={over:0,jit:0.02,strokes:1,w:0.6};
+  const isEnd=k=>k===e0[0]||k===e1[0], q3=k=>[E[k][0],E[k][1],zl];
+  // each corner of the eaves runs to its own place on the ridge; the corners of an end edge run to the ridge's end
+  const top=E.map((p,k)=>{ const pr=(k-1+n)%n; if(k===e0[0]||pr===e0[0]) return sA; if(k===e1[0]||pr===e1[0]) return sB; return Math.max(sA,Math.min(sB,sE[k][0])); });
+  for(let k=0;k<n;k++){ const j=(k+1)%n, P=q3(k), Q=q3(j), Tp=at(top[k],zt), Tq=at(top[j],zt);
+    if(gable&&isEnd(k)){ const g=k===e0[0]?g0:g1, i=g[0], i2=(i+1)%n, G=at(g[1],zt-rh*0.04), x=pts[i], y=pts[i2];
+      tri(V(x[0],x[1],z-0.05),V(y[0],y[1],z-0.05),V(...G),[a[0],a[1],a[2],0],[dl,zt,0,wm]); sk(P,Tp,a,dl,o); sk(Q,Tq,a,dl,o); continue; }
+    tri(V(...P),V(...Q),V(...Tq),a,b); if(Math.abs(top[k]-top[j])>0.05) tri(V(...P),V(...Tq),V(...Tp),a,b);
+    sk(P,Q,a,dl,o); if(!gable&&isEnd(k)){ sk(P,Tp,a,dl,o); sk(Q,Tq,a,dl,o); }
+    const L=Math.hypot(Q[0]-P[0],Q[1]-P[1]), m=Math.round(L/1.25);
+    for(let i=1;i<m;i++){ const t=i/m, x=[P[0]+(Q[0]-P[0])*t,P[1]+(Q[1]-P[1])*t], s0=st(x)[0], d=st(x)[1]-tm;
+      let f=1, s1=s0; if(!gable){ if(isEnd(k)){ f=Math.max(0,1-Math.abs(d)/hw); s1=k===e0[0]?s0+cut*f:s0-cut*f; const zz=zl+(zt-zl)*f; if(f>0.05) sk([x[0],x[1],zl],[x[0]+u[0]*(s1-s0),x[1]+u[1]*(s1-s0),zz],a7,dl,ol); continue; }
+        const ed=Math.min(s0-e0[1],e1[1]-s0); f=cut>0?Math.max(0,Math.min(1,ed/cut)):1; }
+      if(f>0.05) sk([x[0],x[1],zl],[x[0]-w[0]*d*f,x[1]-w[1]*d*f,zl+(zt-zl)*f],a7,dl,ol); } }
+  sk(RA,RB,a,dl,{over:0.25,jit:0.03,strokes:2}); return true;
+}
+// one storey's opening pattern on one wall. h 1: a house (wide sash windows, small bathroom windows, a door with a hood on the front wall);
+// h 2: a villa (large glazed bays with a safety rail, and a stair bay lit at half landings over the entrance)
+function vtWall(P0,Q0,P1,Q1,z0,z1,a,d,v,k,ek,fi,opt){
+  const L=Math.hypot(Q0[0]-P0[0],Q0[1]-P0[1]); if(L<2) return;
+  const nx=(Q0[1]-P0[1])/L, ny=-(Q0[0]-P0[0])/L, aF=[a[0],a[1],a[2],7.25];
+  const o={over:0,jit:0.03,strokes:1,w:0.8}, ol={over:0,jit:0.02,strokes:1,w:0.45}, ov={over:0.08,jit:0.03,strokes:1,w:0.8};
+  const at=(s,z,m)=>[P0[0]+(Q0[0]-P0[0])*s/L+nx*(m||0),P0[1]+(Q0[1]-P0[1])*s/L+ny*(m||0),z];
+  const ln=(p,q,f)=>skLine(p,q,f===ol?aF:a,d,f||o);
+  const box=(s,hw,za,zb,f)=>{ const A=at(s-hw,za),B=at(s+hw,za),C=at(s+hw,zb),D=at(s-hw,zb); ln(A,B,f); ln(B,C,f); ln(C,D,f); ln(D,A,f); };
+  const lit=(j,s,hw,za,zb)=>{ if(nh(v.sd,fi,k,j)<0.35) pane(V(...at(s-hw,za,0.05)),V(...at(s+hw,za,0.05)),V(...at(s+hw,zb,0.05)),V(...at(s-hw,zb,0.05)),a,d,1); };
+  const front=k===v.fr, sb=v.sb&&fi===0?0.9:0, ds=front&&fi===0&&!opt.shop?1.3:-9;
+  const quadF=(A,B,C,D,m)=>{ const af=[a[0],a[1],a[2],0], bf=[d,z1,0,m]; tri(V(...A),V(...B),V(...C),af,bf); tri(V(...A),V(...C),V(...D),af,bf); };
+  if(sb){ 
+    // a half basement: the raised floor line and low windows at the ground
+    ln(at(0,z0+sb),at(L,z0+sb),o);
+    const m=Math.max(1,Math.floor(L/3.6)); for(let j=0;j<m;j++){ const s=(j+0.5)*L/m; if(Math.abs(s-ds)<1.4) continue; box(s,0.5,z0+0.28,z0+0.72,o); } }
+  if(ds>0&&L>3.4){ const zb=z0+sb, zt=Math.min(z1-0.35,zb+2.05);
+    // the door, its hood, and steps up to a raised floor
+    box(ds,0.5,zb,zt,o); ln(at(ds-0.8,zt+0.2,0.7),at(ds+0.8,zt+0.2,0.7),ov); ln(at(ds-0.8,zt+0.2),at(ds-0.8,zt+0.2,0.7),o); ln(at(ds+0.8,zt+0.2),at(ds+0.8,zt+0.2,0.7),o);
+    if(sb){ quadF(at(ds-0.65,z0,0.9),at(ds+0.65,z0,0.9),at(ds+0.65,z0+sb,0.15),at(ds-0.65,z0+sb,0.15),0); for(let q=0;q<4;q++) ln(at(ds-0.65,z0+0.3*q,0.9-0.25*q),at(ds+0.65,z0+0.3*q,0.9-0.25*q),o); for(const e of [-0.65,0.65]) ln(at(ds+e,z0,0.9),at(ds+e,z0+sb,0.15),o); } }
+  if(v.h===2){ const m=Math.max(1,Math.round(L/(front?3.9:3.4))), w=L/m, js=front&&m>1?(v.sd%m):-1;
+    for(let j=0;j<m;j++){ const s=(j+0.5)*w;
+      if(j===js){ if(fi>0||z1-z0<2.4){ box(s,0.45,z0-0.55,z0+0.55,o); } ln(at(s-0.95,z0),at(s-0.95,z1),ol); ln(at(s+0.95,z0),at(s+0.95,z1),ol); continue; }
+      if(Math.abs(s-ds)<w*0.5&&ds>0) continue;
+      const u=nh(v.sd,k,j), big=(front||ek!=='c')&&u<0.72, hw=Math.min(big?1.3:0.55,w*0.4), zs=z0+sb*0.6+(big?0.45:1.1), zh=z1-0.5; if(zh-zs<0.5) continue;
+      lit(j,s,hw,zs,zh); box(s,hw,zs,zh,o); ln(at(s,zs),at(s,zh),ol); if(big){ ln(at(s-hw-0.12,zs+0.7,0.12),at(s+hw+0.12,zs+0.7,0.12),o); ln(at(s-hw,zs+0.35,0.12),at(s+hw,zs+0.35,0.12),ol); } }
+    return; }
+  const m=Math.max(1,Math.floor((L-0.6)/3.1)), w=L/m;
+  for(let j=0;j<m;j++){ const s=(j+0.5)*w; if(ds>0&&Math.abs(s-ds)<1.5) continue; const u=nh(v.sd,k,j);
+    if(ek==='c'&&!front&&u>0.8) continue;
+    const wide=front?u<0.62:u<0.25, small=u>(front?0.86:0.6), hw=Math.min(wide?1.2:small?0.32:0.6,w*0.4), zs=z0+sb*0.6+(small?1.45:0.95), zh=Math.min(z1-0.4,zs+(small?0.55:1.3)); if(zh-zs<0.35) continue;
+    lit(j,s,hw,zs,zh); box(s,hw,zs,zh,o); if(!small) ln(at(s,zs),at(s,zh),ol); if(wide){ ln(at(s-hw/2,zs),at(s-hw/2,zh),ol); ln(at(s+hw/2,zs),at(s+hw/2,zh),ol); }
+    if(!small){ ln(at(s-hw-0.15,zs-0.05,0.14),at(s+hw+0.15,zs-0.05,0.14),ov); } }
+}
+// a rooftop room or stair house: a flat-roofed box with a door and a window on its long side toward the roof's open part
+function vtRoom(rm,z,a,dl,wm,sd){ const [x,y,an,w,d,h]=rm, ca=Math.cos(an), sa=Math.sin(an), at=(s,t,zz)=>[x+s*ca-t*sa,y+s*sa+t*ca,zz], R=(e)=>[[-w/2-e,-d/2-e],[w/2+e,-d/2-e],[w/2+e,d/2+e],[-w/2-e,d/2+e]].map(q=>at(q[0],q[1],0).slice(0,2)), a7=[a[0],a[1],a[2],7], o={over:0,jit:0.02,strokes:1,w:0.8};
+  prism(R(0),z,z+h,[a[0],a[1],a[2],0],dl,true,wm); const E=R(0.2); for(let i=0;i<4;i++) sk([...E[i],z+h],[...E[(i+1)%4],z+h],a7,dl,o);
+  for(const sg of [-1,1]){ const t=sg*(d/2+0.02), bx=(s,hw,za,zb)=>{ sk(at(s-hw,t,za),at(s+hw,t,za),a7,dl,o); sk(at(s+hw,t,za),at(s+hw,t,zb),a7,dl,o); sk(at(s+hw,t,zb),at(s-hw,t,zb),a7,dl,o); sk(at(s-hw,t,zb),at(s-hw,t,za),a7,dl,o); }; if(sd>1===sg>0||w>4) bx(-w/2+0.8,0.42,z,z+2); if(w>3.4) bx(w/2-1.0,0.55,z+0.95,z+1.9); }
+}
+// ---- ordinary buildings: end ----
 // Korean hip roof with upturned eaves over an oriented rectangle
 function hipRoof(rr, z, rh, a, delay, hipFactor, flat, opt){
   opt=opt||{};
@@ -3467,6 +3537,8 @@ function roofItems(rf,z,a,dl){ const al=[a[0],a[1],a[2],7], af=[a[0],a[1],a[2],7
   for(const it of rf){ const [c,x,y,an,w,dp,h]=it, ca=Math.cos(an), sa=Math.sin(an);
     const at=(u,v,zz)=>[x+u*ca-v*sa,y+u*sa+v*ca,zz], rect=(ww,dd,zz)=>[at(-ww/2,-dd/2,zz),at(ww/2,-dd/2,zz),at(ww/2,dd/2,zz),at(-ww/2,dd/2,zz)];
     const R2=(ww,dd)=>rect(ww,dd,0).map(p=>[p[0],p[1]]);
+    // a rooftop room on an ordinary house (tools/ordinary.py)
+    if(c==='S'&&it[8]){ vtRoom(it.slice(1,7),z,a,dl,0,it[7]); continue; }
     if(c==='S'||c==='L'||c==='W'||c==='R'){   // boxes: stair house with a door, lift overrun with louvres, panel tank on a frame, rooftop room with a shed roof
       const z0=c==='W'?z+0.8:z, z1=z0+(c==='W'?h-0.8:h); prism(R2(w,dp),z0,z1,a,dl,true);
       if(c==='W'){ for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]) sk(at(u*(w/2-0.2),v*(dp/2-0.2),z),at(u*(w/2-0.2),v*(dp/2-0.2),z0),al,dl,o);
@@ -10982,7 +11054,8 @@ if(GY&&GY.due(maybeFlush))yield;for(const b of S.buildings){if(GY&&GY.due(maybeF
   let slab = b.k==='modern' && (ftype===0||ftype===2||balc), ef=b.ef||'';
   // building types (prep, round 6 G2): each type picks its facade per floor and per wall from what the wall faces
   const AR=b.ar||0, AP=b.ap||[], street=e=>e==='m'||e==='s'||e==='a', podium=AR===1&&AP[3]===1, gTop=g0+nF;
-  if(AR===1||AR===2||AR===4||(AR===7&&AP[1]===0)) slab=true; else if(AR) slab=false;
+  const vt=b.vt||null;
+  if(vt&&vt.h) slab=false; else if(AR===1||AR===2||AR===4||(AR===7&&AP[1]===0)) slab=true; else if(AR) slab=false;
   if(b.tf) slab=b.tf==='band'||b.tf==='dark';   // named towers (G5): grids, piers and stone show no floor lines
   const typeOpts=i=>{ if(!AR) return {};
     const fi=g0+i, last=i===nF-1, ground=fi===0;
@@ -10991,7 +11064,7 @@ if(GY&&GY.due(maybeFlush))yield;for(const b of S.buildings){if(GY&&GY.due(maybeF
         const crown=!podium&&nF>6&&(last||(AP[2]===1&&i===nF-2)); return {module:[1.5,1.65,1.8][AP[0]],fins:AP[1]===1,typeFor:e=>e==='n'?-1:crown?12:(ground&&street(e)?4:(B2ON&&ground?17:0))}; }
       case 2: return {sill:[0.8,1.1,1.4][AP[0]],head:[0.55,0.3][AP[1]],typeFor:e=>e==='n'?-1:(ground&&street(e)?4:2)};
       case 3: return {bay:[2.6,3.0,3.4][AP[0]],base:fi<AP[1],typeFor:e=>e==='n'?-1:7};
-      case 4: return {balcAll:AP[0]===0,typeFor:(e,L)=>e==='n'?-1:(ground&&street(e)?4:1)};
+      case 4: return {balcAll:AP[0]===0,typeFor:(e,L)=>e==='n'?-1:(ground&&street(e)&&!b.nsh?4:1)};
       case 5: return {sign:AP[0],wide:AP[1]===1,typeFor:e=>e==='n'?-1:street(e)?(ground?4:8):(AP[1]?10:-1)};
       case 6: return {shut:AP[0],awning:AP[1]===1,wpb:AP[2],stall:3.0,typeFor:e=>e==='n'?-1:(ground&&street(e)?9:10)};
       case 7: return {stall:[2.5,3,3.5][AP[0]],shut:(fi*7+AP[0])%3,awning:true,typeFor:e=>e==='n'?-1:(ground?9:(AP[1]===0?2:10))};
@@ -11051,7 +11124,8 @@ if(GY&&GY.due(maybeFlush))yield;for(const b of S.buildings){if(GY&&GY.due(maybeF
       for(const [A,B2] of span(r0[k],r0[k2],false)) {if(GY&&GY.due(maybeFlush))yield;sk([A[0],A[1],z0],[B2[0],B2[1],z0],[id,fi,top,i===0?3:(quiet?5.25:5)],d,i===0?{over:1.2,jit:0.12,strokes:2}:{over:0.4,jit:0.12,strokes:1,w:0.6});}
     }
     const ft=b.k==='traditional'?(/문$/.test(b.n||'')?6:3):(AR?ftype:(i===0&&nF>=3&&b.k==='modern'&&ftype!==0?4:ftype));
-    facade(r0,r1,z0,z1,ft,[id,fi,top,7],d+0.25,{...typeOpts(i),insa:B9D&&b.sv==='insa',ef:b.k==='modern'?ef:'',upper:ftype,ent:ENT&&i<ENT.nl?ENT:null,balc:balc&&i>0&&i<nF-0, door:(i===0&&b.mh===0&&b.k!=='traditional')?Math.max(6,maxL*0.9):0});
+    const vsh=vt&&fi===0&&(AR===6||AR===5||(AR===4&&!b.nsh)), vtf=vsh&&vt.sf===1?{typeFor:e=>e==='n'?-1:4}:null;
+    facade(r0,r1,z0,z1,ft,[id,fi,top,7],d+0.25,{...typeOpts(i),...vtf,vt,vfi:fi,vsh,insa:B9D&&b.sv==='insa',ef:b.k==='modern'?ef:'',upper:ftype,ent:ENT&&i<ENT.nl?ENT:null,balc:balc&&i>0&&i<nF-0, door:(i===0&&b.mh===0&&b.k!=='traditional'&&!(vt&&vt.h))?Math.max(6,maxL*0.9):0});
     for(const t of triangulate(r1)) {if(GY&&GY.due(maybeFlush))yield;tri(V(t[0].x,t[0].y,z1),V(t[1].x,t[1].y,z1),V(t[2].x,t[2].y,z1),[id,fi,top,1],B);}
   }
   if(AR===3&&AP[2]===1){ if(GY&&GY.due(maybeFlush))yield;const n=pts.length, z=b.h, ac=[id,top-1,top,7];   // a cornice band at the top
@@ -11095,7 +11169,8 @@ if(GY&&GY.due(maybeFlush))yield;for(const b of S.buildings){if(GY&&GY.due(maybeF
   if(b.r==='hip'&&b.rr){ if(GY&&GY.due(maybeFlush))yield;inf.h=Math.max(inf.h,b.h+(b.rh||0));
   if(GY&&GY.due(maybeFlush))yield;const rr=offsetRing(ccw(b.rr.slice(0,4)),b.k==='traditional'?1.3:0);
   if(GY&&GY.due(maybeFlush))yield;if(b.k==='traditional') bracketBand(ccw(b.rr.slice(0,4)),b.h,b.dapo?'dapo':'ikgong',[id,top-1,top,7],dl+0.3);
-    if(GY&&GY.due(maybeFlush))yield;hipRoof(rr, b.h, b.rh, [id,top-1,top,2], dl+0.2, 0.62, false, {pure:b.pureHip, jap:b.dapo, open:b.jn, open2:b.jn2, jflat:b.jf}); }
+    if(GY&&GY.due(maybeFlush))yield;if(b.pr) plainRoof(ring(1),b.rr,b.h,b.rh,b.pr==='g',[id,top-1,top,2],dl+0.2,mat);
+    else hipRoof(rr, b.h, b.rh, [id,top-1,top,2], dl+0.2, 0.62, false, {pure:b.pureHip, jap:b.dapo, open:b.jn, open2:b.jn2, jflat:b.jf}); }
   for(const x of (b.x||[])) {if(GY&&GY.due(maybeFlush))yield;if(x.t==='pyr'){ if(GY&&GY.due(maybeFlush))yield;const s=x.s/2, q=[[x.c[0]-s,x.c[1]-s],[x.c[0]+s,x.c[1]-s],[x.c[0]+s,x.c[1]+s],[x.c[0]-s,x.c[1]+s]];
     if(GY&&GY.due(maybeFlush))yield;for(let k=0;k<4;k++){if(GY&&GY.due(maybeFlush))yield; const p=q[k],r=q[(k+1)%4];
     tri(V(p[0],p[1],b.h),V(r[0],r[1],b.h),V(r[0],r[1],x.z0+4),[id,top-1,top,2],[dl,b.h,0,0]);
