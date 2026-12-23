@@ -43,13 +43,15 @@ body.dark-sheet .titleblock{background:#123468;color:#eaf1ff;border-color:#eaf1f
 body.dark-sheet .titleblock .k,body.dark-sheet .titleblock .src,body.dark-sheet .titleblock .big small{color:#b9c8e6}
 body.dark-sheet .titleblock>div{border-color:rgba(234,241,255,.3)}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.lbl{position:absolute;left:0;top:0;opacity:0;transform-origin:0 100%;white-space:nowrap;font-family:var(--f-body);color:var(--lc,#16325f);
-  padding:0 0 0 7px;border-left:1px solid currentColor;line-height:1.15;transition:opacity .25s}
-.lbl b{display:block;font:600 11px/1.1 var(--f-display);letter-spacing:.09em;text-transform:uppercase}
-.lbl span{font-size:11px;opacity:.8}
-.lbl i{position:absolute;left:-3px;bottom:-3px;width:5px;height:5px;border-radius:50%;background:currentColor}
-.lbl.lft{padding:0 7px 0 0;border-left:none;border-right:1px solid currentColor;text-align:right}.lbl.lft i{left:auto;right:-3px}
-.lbl.mid{padding:0;border:none;text-align:right}.lbl.mid i{left:calc(var(--lead) - 2px)}.lbl.mid::after{content:'';position:absolute;left:var(--lead);bottom:0;height:var(--lift);border-left:1px solid currentColor}
+.lbl{--e:var(--lp,#f6f5f1);position:absolute;left:0;top:0;opacity:0;transform-origin:0 100%;white-space:nowrap;font-family:var(--f-body);color:var(--lc,#16325f);
+  padding:0 0 0 6px;line-height:1.15;transition:opacity .25s;
+  text-shadow:1.6px 0 var(--e),1.5px .6px var(--e),1.1px 1.1px var(--e),.6px 1.5px var(--e),0 1.6px var(--e),-.6px 1.5px var(--e),-1.1px 1.1px var(--e),-1.5px .6px var(--e),-1.6px 0 var(--e),-1.5px -.6px var(--e),-1.1px -1.1px var(--e),-.6px -1.5px var(--e),0 -1.6px var(--e),.6px -1.5px var(--e),1.1px -1.1px var(--e),1.5px -.6px var(--e),.8px 0 var(--e),-.8px 0 var(--e),0 .8px var(--e),0 -.8px var(--e)}
+.lbl b{display:block;font:600 11px/1.15 var(--f-display);letter-spacing:.07em;text-transform:uppercase}
+.lbl span{font-size:11px;line-height:1.25}
+.lbl i{position:absolute;left:-3px;bottom:-3px;width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 .9px var(--e)}
+.lbl::before{content:'';position:absolute;left:-.5px;top:2px;bottom:0;width:1px;background:currentColor;box-shadow:0 0 0 .9px var(--e)}
+.lbl.lft{padding:0 6px 0 0;text-align:right}.lbl.lft i{left:auto;right:-3px}.lbl.lft::before{left:auto;right:-.5px}
+.lbl.mid{padding:0;text-align:right}.lbl.mid i{left:calc(var(--lead) - 3px)}.lbl.mid::before{left:calc(var(--lead) - .5px);top:calc(100% - var(--lift))}
 
 /* pc-uqy0 (MiKo 2026-11-30, the approved prototype): a tool bar of six drawers; a wide screen has it down the left side with the drawer
    beside it, a phone along the bottom with the drawer above it and the sheet's title at the top left */
@@ -897,37 +899,48 @@ function labelTop(L){ const inf=L.inf; if(!L.id) return 0.5; const own=U.uCutAll
 let z=0; for(const p of inf.parts){ const shown=Math.max(0,Math.min(cut,p.g0+p.nF)-p.g0); if(shown>0) z=Math.max(z,p.mh+Math.min(shown,p.nF)*p.fh + (Math.min(cut,p.g0+p.nF)-1)*gap); }
 if(cut>=inf.floors) z=Math.max(z,inf.h); return z; }
 const inPoly=(x,y,P)=>{ let k=false; for(let i=0,j=P.length-1;i<P.length;j=i++){ const a=P[i],b=P[j]; if((a[1]>y)!==(b[1]>y) && x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]) k=!k; } return k; };
+const rest={at:null,sig:'',t:0,done:false}, REST=300, SLIDE=8, U_=u=>u?+u.value||0:0;
 function placeLabels(){ const hs=PG.host, vigOn=vigAny(), labels=PG.sheets.length>1?[].concat(...PG.sheets.map(s=>s.labels)).sort((a,b)=>a.pr-b.pr):hs.labels;
 const on=$('labelsOn').checked && hs.U.uDraw.value>2.2; labelsEl.style.display=on?'':'none'; if(!on) return;
 const w=innerWidth,h=innerHeight;
-const multi=PG.sheets.length>1;
 const anc=L=>L.at||L.inf.c, top=L=>L.z!=null?Math.min(L.z,labelTop(L)):labelTop(L);
 const pos=labels.map(L=>{ const q=V(anc(L)[0],anc(L)[1],top(L)+(L.gz||0)); tmpV.set(q[0],q[1],q[2]).project(cam);
-const wd=L.el.offsetWidth||120, th=multi&&L.el.offsetHeight?L.el.offsetHeight-(parseFloat(L.el.style.paddingBottom)||0):30;
-return {L,x:(tmpV.x*0.5+0.5)*w-(L.left?wd:0), ax:(tmpV.x*0.5+0.5)*w, y:(-tmpV.y*0.5+0.5)*h, lift:L.id?26:10, wd, th}; });
+return {L,ax:(tmpV.x*0.5+0.5)*w,y:(-tmpV.y*0.5+0.5)*h,want:L.id?48:20,wd:L.el.offsetWidth||120,th:(L.el.offsetHeight||30+(L.up||0))-(L.up||0)}; });
 const key=[cam.zoom.toFixed(2),view.az.toFixed(3),view.target.x.toFixed(1),view.target.z.toFixed(1),U.uCut.value,U.uGap.value,U.uCutAll.value].join();
 if(key!==occ.key && performance.now()-occ.t>250){ occ.key=key; occ.t=performance.now();
 for(const P of pos) P.L.hid = P.L.id ? occluded(P.L,V(anc(P.L)[0],anc(P.L)[1],top(P.L)+(P.L.gz||0))) : false; }
-const placed=[], maxN=w<=720?5:99;
-const secOff=PG.secOff, vis=pos.filter(P=>!P.L.hid&&!(secOff&&secOff(anc(P.L))));
-const box=(x,wd,top,bot)=>placed.find(Q=>x<Q.x+Q.wd+6 && x+wd+6>Q.x && top<Q.bot+2 && bot>Q.top-2);
-const onLead=(x,wd,top,bot)=>placed.find(Q=>Q.ax>x-6 && Q.ax<x+wd+6 && top<Q.y+4 && bot>Q.bot-2);
-const onDot=(P,x,top,bot,ds)=>(ds||vis).find(D=>D!==P && D.ax>x-3 && D.ax<x+P.wd+3 && D.y>top-3 && D.y<bot+3);
-const run=(shown0,apply)=>{ placed.length=0; const shown=[], ds=shown0&&vis.filter(D=>shown0.includes(D));
-for(const P of pos){ const top=multi?P.y-2*P.lift-P.th:P.y-P.lift-30, bot=multi?P.y-2*P.lift:P.y-P.lift;
-const fl=!P.L.left && P.x+P.wd>w-4 && P.ax-P.wd>=4;
-const ov=!P.L.left && !fl && P.x+P.wd>w-4 && w-4-P.wd>=4;
-let x=P.x, lft=!!P.L.left, hit, cl=false;
-if(!fl){ hit=box(x,P.wd,top,bot); if(ov){ const cx=w-4-P.wd; if(!box(cx,P.wd,top,bot)&&!onLead(cx,P.wd,top,bot)&&!onDot(P,cx,top,bot,ds)){ x=cx; hit=false; cl=true; } } }
-else { hit=true; for(const [cx,cl] of [[P.ax-P.wd,true],[w-4-P.wd,false]]) if(!box(cx,P.wd,top,bot)&&!onLead(cx,P.wd,top,bot)&&!onDot(P,cx,top,bot)){ x=cx; lft=cl; hit=false; break; } }
-hit=placed.length>=maxN || hit;
-if(hit||P.L.hid||(secOff&&secOff(anc(P.L)))||(vigOn&&!inPoly(anc(P.L)[0],anc(P.L)[1],vigOn.p))){ if(apply) P.L.el.style.opacity=0; continue; }
-placed.push({x,wd:P.wd,top,bot,ax:P.ax,y:P.y}); shown.push(P); if(!apply) continue;
-const mid=(fl&&!lft)||cl; P.L.el.classList.toggle('lft',lft); P.L.el.classList.toggle('mid',mid); P.L.el.style.setProperty('--lead',(P.ax-x)+'px'); P.L.el.style.setProperty('--lift',P.lift+'px');
-P.L.el.style.transform=`translate(${x}px,${P.y-P.lift}px) translateY(-100%)`;
-P.L.el.style.paddingBottom=P.lift+'px'; P.L.el.style.opacity=(x<-50||x>w+50||P.y<0||P.y>h+60)?0:1; }
-return shown; };
-run(run(null,false),true);
+const now=performance.now(), at=[cam.zoom*3,view.az*4,view.target.x/40,view.target.z/40,U_(hs.U.uCut),U_(hs.U.uGap),U_(hs.U.uCutAll)];
+const poster=document.body.classList.contains('posterOn'), sig=[w,h,poster,PG.sheets.length,vigOn?vigOn.p.join():'',!!PG.secOff,pos.reduce((a,P)=>a+P.wd,0)].join('|');
+if(!rest.at || at.some((v,i)=>Math.abs(v-rest.at[i])>0.02)){ rest.at=at; rest.t=now; rest.done=false; }
+const settle=sig!==rest.sig || (!rest.done && now-rest.t>=REST) || poster;
+if(settle){ rest.sig=sig; rest.done=now-rest.t>=REST; }
+const maxN=w<=720?5:99;
+const secOff=PG.secOff, vis=pos.filter(P=>!P.L.hid&&(settle||P.L.on)&&!(secOff&&secOff(anc(P.L))));
+const G=4, AIR=6;
+const free=(P,x,up,placed,dots)=>{ const top=P.y-up-P.th, bot=P.y-up, r=x+P.wd; if(top<4) return false;
+for(const Q of placed){ if(x<Q.x+Q.wd+AIR && r+AIR>Q.x && top<Q.bot+AIR && bot+AIR>Q.top) return false;
+if(Q.ax>x-G && Q.ax<r+G && top<Q.y+G && bot>Q.bot-G) return false;
+if(P.ax>Q.x-G && P.ax<Q.x+Q.wd+G && bot<Q.bot && P.y>Q.top-G) return false; }
+for(const D of dots) {if(D!==P && D.ax>x-G && D.ax<r+G && D.y>top-G && D.y<bot+G) return false;}
+return true; };
+const spot=(P,placed,dots)=>{ const L=P.L; let best=null;
+for(const side of ['r','l','m']){ if(side==='m'&&(best||P.ax+P.wd<=w-4||P.ax<w-4-P.wd||P.ax>w-4)) continue;
+const x=side==='l'?P.ax-P.wd:side==='m'?w-4-P.wd:P.ax, out=side==='r'?P.ax<w&&x+P.wd>w-4:side==='l'?P.ax>0&&x<4:x<4; if(out) continue;
+const pre=side==='m'?60:(side==='l')===!!L.left?0:16;
+for(let k=0;k<96;k++){ const up=P.want+(k%2?-1:1)*((k+1)>>1)*4; if(up<12||up>160) continue; if(!settle&&(L.side!==side||Math.abs(L.up-up)>SLIDE)) continue;
+const c=pre+Math.abs(up-P.want)*(up<P.want?1.5:1)-(L.side===side?10:0)-(L.side===side&&L.up===up?50:0);
+if(best&&c>=best.c||!free(P,x,up,placed,dots)) continue;
+const c2=c+(dots.some(D=>D!==P && D.ax>x-G && D.ax<x+P.wd+G && D.y>P.y-up && D.y-D.want<P.y-up+G)?40:0); if(!best||c2<best.c) best={c:c2,x,up,side}; } }
+return best; };
+const run=dots=>{ const placed=[];
+for(const P of vis){ if(placed.length>=maxN) break; if(vigOn&&!inPoly(anc(P.L)[0],anc(P.L)[1],vigOn.p)) continue;
+const b=spot(P,placed,dots); if(b) placed.push({P,L:P.L,x:b.x,wd:P.wd,th:P.th,up:b.up,side:b.side,top:P.y-b.up-P.th,bot:P.y-b.up,ax:P.ax,y:P.y}); }
+return placed; };
+const shown=run(run(vis).map(Q=>Q.P)), seen=new Set(shown.map(Q=>Q.L));
+for(const L of labels){ const on=seen.has(L); if(!on) L.el.style.opacity=0; L.on=on; }
+for(const Q of shown){ const L=Q.L, st=L.el.style; L.side=Q.side; L.up=Q.up; L.el.classList.toggle('lft',Q.side==='l'); L.el.classList.toggle('mid',Q.side==='m');
+st.setProperty('--lead',(Q.ax-Q.x)+'px'); st.setProperty('--lift',Q.up+'px'); st.paddingBottom=Q.up+'px'; st.transform=`translate(${Q.x}px,${Q.y}px) translateY(-100%)`;
+st.opacity=(Q.x+Q.wd<0||Q.x>w||Q.y<0||Q.y>h+60)?0:1; }
 }
 function resize(){ if(!PG.lim) return; const HM=PG.lim.HM;
 const w=innerWidth,h=innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(w,h,false);
@@ -1062,7 +1075,7 @@ document.body.classList.toggle('night-sheet',name==='night');
 if(typeof sunSync==='function'&&window.__scene) sunSync();
 s.ramp.forEach((c,i)=>U.uRamp.value[i].set(c)); renderer.setClearColor(s.paper);
 each(q=>q.restyle(s));
-document.body.classList.toggle('dark-sheet',s.dark); labelsEl.style.setProperty('--lc',s.label); store.set('style',name); legend(); each(q=>q.tint());
+document.body.classList.toggle('dark-sheet',s.dark); labelsEl.style.setProperty('--lc',s.label); labelsEl.style.setProperty('--lp',s.paper); store.set('style',name); legend(); each(q=>q.tint());
 }
 function legend(){ const el=$('legend'), m=U.uMode.value; el.hidden=!m; if(!m) return; const s=STYLES[store.get('style','blueprint')]||STYLES.blueprint;
 el.innerHTML=''; (m===1?BANDS:HBANDS).forEach((t,i)=>{ const d=document.createElement('div'); d.style.setProperty('--c',s.ramp[i]); d.textContent=t; el.appendChild(d); }); }
@@ -1595,19 +1608,20 @@ on(document.querySelector('#bar button[data-k="poster"]'),'click',()=>{ fillTitl
 on(window,'resize',()=>{ if(POSTER.busy&&stop) stop('cancel'); if(narrow()&&drawerK==='poster') drawer(null); note(); });
 L10N.on(()=>{ $('posterImg').alt=TX('pImgA'); fillTitle(); note(); });
 $('posterImg').alt=TX('pImgA');
-function grab(found,ox,oy,sx,cvR){ for(const el of document.querySelectorAll('#labels .lbl')){ if(+getComputedStyle(el).opacity<0.5) continue;
+function grab(found,ox,oy,sx,cvR){ const prs=new Map([].concat(...PG.sheets.map(s=>s.labels)).map(L=>[L.el,L.pr])); for(const el of document.querySelectorAll('#labels .lbl')){ if(+getComputedStyle(el).opacity<0.5) continue;
 const r=el.getBoundingClientRect(), b=el.querySelector('b'), sp=el.querySelector('span'), dot=el.querySelector('i'); if(!b||!dot) continue;
 const key=b.textContent+'|'+(sp?sp.textContent:'');
 const ins=Math.max(0,Math.min(r.right,cvR.right)-Math.max(r.left,cvR.left))*Math.max(0,Math.min(r.bottom,cvR.bottom)-Math.max(r.top,cvR.top))/Math.max(1,r.width*r.height);
 const old=found.get(key); if(old&&old.ins>=ins) continue; if(ins<0.5) continue;
 const P=(x,y)=>[ox+(x-cvR.left)*sx, oy+(y-cvR.top)*sx], dr=dot.getBoundingClientRect(), cs=getComputedStyle(el), mid=el.classList.contains('mid');
 const txt=e=>{ const c=getComputedStyle(e), rr=e.getBoundingClientRect(); return {t:c.textTransform==='uppercase'?e.textContent.toUpperCase():e.textContent, font:[c.fontWeight,c.fontSize,c.fontFamily], ls:c.letterSpacing, op:+c.opacity, l:P(rr.left,rr.top), r:P(rr.right,rr.bottom)}; };
-found.set(key,{ins, n:old?old.n:found.size, col:cs.color, align:cs.textAlign, dot:P((dr.left+dr.right)/2,(dr.top+dr.bottom)/2),
+found.set(key,{ins, n:prs.has(el)?prs.get(el):99, foot:P(0,r.bottom-parseFloat(cs.paddingBottom))[1], col:cs.color, align:cs.textAlign, dot:P((dr.left+dr.right)/2,(dr.top+dr.bottom)/2),
 top:P(0, mid? r.bottom-parseFloat(cs.paddingBottom) : r.top)[1], box:[P(r.left,r.top),P(r.right,r.bottom)], lines:[txt(b)].concat(sp?[txt(sp)]:[]).filter(x=>x.t.trim())}); } }
-function drawNames(g,found,f,sx,paper){ const placed=[], hit=a=>placed.some(q=>a[0]<q[2]&&a[2]>q[0]&&a[1]<q[3]&&a[3]>q[1]);
+function drawNames(g,found,f,sx,paper){ const placed=[], over=(a,q)=>a[0]<q[2]&&a[2]>q[0]&&a[1]<q[3]&&a[3]>q[1],
+hit=(a,l)=>placed.some(q=>over(a,q.a)||over(a,q.l)||over(l,q.a));
 const S=([x,y],D)=>[D[0]+(x-D[0])*f, D[1]+(y-D[1])*f];
-for(const L of [...found.values()].sort((a,b)=>a.n-b.n)){ const D=L.dot, a=S(L.box[0],D), b=S(L.box[1],D), pad=4*sx*f, bb=[a[0]-pad,Math.min(a[1],S([0,L.top],D)[1])-pad,b[0]+pad,D[1]+pad];
-if(hit(bb)) continue; placed.push(bb);
+for(const L of [...found.values()].sort((a,b)=>a.n-b.n)){ const D=L.dot, a=S(L.box[0],D), b=S(L.box[1],D), pad=4*sx*f, bb=[a[0]-pad,a[1]-pad,b[0]+pad,S([0,L.foot],D)[1]+pad], ld=[D[0]-pad,bb[3]-pad,D[0]+pad,D[1]+pad];
+if(hit(bb,ld)) continue; placed.push({a:bb,l:ld});
 g.save(); g.fillStyle=g.strokeStyle=L.col; g.lineWidth=Math.max(1,0.9*sx*f);
 g.beginPath(); g.moveTo(D[0],D[1]); g.lineTo(D[0],S([0,L.top],D)[1]); g.stroke();
 g.beginPath(); g.arc(D[0],D[1],2.5*sx*f,0,7); g.fill();
