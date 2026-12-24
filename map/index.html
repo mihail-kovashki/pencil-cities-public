@@ -145,6 +145,22 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:2px 0}
 .card dt{color:var(--ink-2)} .card dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 .card .x{position:absolute;right:8px;top:6px;border:0;background:none;color:var(--ink-2);font-size:18px;cursor:pointer;padding:2px 6px}
 .card .note{font-size:11.5px;color:var(--ink-2)}
+/* a building with a story (data/stories/): the story leads, then a few facts, and how it was drawn is folded away */
+.card [hidden]{display:none}
+.card.story{width:320px;max-height:calc(100vh - 32px - env(safe-area-inset-top,0px));max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px));overflow-y:auto;gap:10px}
+.card.story{background:var(--sheet)}
+.card.story h2{padding-right:22px}
+/* the measured size runs on one line under the facts */
+.card #cSize div{display:contents}
+.card.story #cSize{display:flex;flex-wrap:wrap;gap:2px 13px}
+.card.story #cSize div{display:flex;gap:5px}
+.card.story #cSize div[hidden]{display:none}
+#cStory{margin:0;font-size:14px;line-height:1.5}
+#cFacts dd{font-family:var(--f-body)}
+#cSrc{font-size:11.5px;line-height:1.5;color:var(--ink-2)}
+#cSrc a{color:inherit;text-underline-offset:2px}
+#cHow{font-size:12px;color:var(--ink-2);border-top:1px solid var(--rule);padding-top:4px}
+#cHow summary{cursor:pointer;padding:5px 0}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--sheet);font-size:12px;padding:4px 7px;transform:translate(12px,12px);white-space:nowrap}
 .titleblock .big{position:relative;padding-right:40px}
 #hideTb{position:absolute;right:6px;top:6px;padding:4px 7px}
@@ -184,6 +200,8 @@ html[lang="ko"] body{word-break:keep-all}
   body.dOpen #pTitle{display:none}
   .titleblock{display:none}
   .card{top:auto;bottom:calc(72px + env(safe-area-inset-bottom,0px));right:16px;left:16px;width:auto}
+  .card.story{width:auto;max-height:46vh;max-height:46dvh}
+  #cHow summary{padding:12px 0}
 }
 @media (prefers-reduced-motion:reduce){.lbl{transition:none}}
 /* pc-5482 (MiKo 2026-12-10, option A): the Poster drawer, desktop only; a phone never shows its button (a picture this size does not fit a
@@ -375,8 +393,12 @@ html[lang="ko"] #secTags .tg b{font-family:var(--f-body);letter-spacing:.02em;te
 <div class="card" id="card" hidden>
   <button class="x" id="cardX" aria-label="Close" data-i18n-aria="close">×</button>
   <div><h2 id="cName"></h2><div class="en" id="cEn" lang="en"></div></div>
-  <dl><dt data-i18n="floors">Floors</dt><dd id="cFloors"></dd><dt data-i18n="height">Height</dt><dd id="cHeight"></dd><dt data-i18n="footprint">Footprint</dt><dd id="cArea"></dd></dl>
+  <p id="cStory" hidden></p>
+  <dl id="cFacts" hidden></dl>
+  <dl id="cSize"><div><dt data-i18n="floors">Floors</dt><dd id="cFloors"></dd></div><div><dt data-i18n="height">Height</dt><dd id="cHeight"></dd></div><div><dt data-i18n="footprint">Footprint</dt><dd id="cArea"></dd></div></dl>
+  <div id="cSrc" hidden></div>
   <div class="note" id="cNote"></div>
+  <details id="cHow" hidden><summary data-i18n="howDrawn">How this was drawn</summary><div class="note" id="cHowNote"></div></details>
 </div>
 <div id="fail" hidden data-i18n="noWebGL">This drawing needs WebGL, which this browser has turned off.</div>
 <!-- pc-5482: the poster's progress, preview and download, over the whole page while it is drawn -->
@@ -574,9 +596,15 @@ close:{en:'Close', ko:'닫기'},
 floors:{en:'Floors', ko:'층수'},
 height:{en:'Height', ko:'높이'},
 footprint:{en:'Footprint', ko:'건축 면적'},
+built:{en:'Built', ko:'건립'},
+architect:{en:'Architect', ko:'설계'},
+artist:{en:'Artist', ko:'작가'},
+today:{en:'Today', ko:'현재'},
+sources:{en:'Sources: ', ko:'출처: '},
+howDrawn:{en:'How this was drawn', ko:'어떻게 그렸나'},
 unnamed:{en:'Unnamed building', ko:'이름 없는 건물'},
 singleHall:{en:' (single hall)', ko:' (단층 전각)'},
-tower:{en:' · tower {0} m', ko:' · 탑 {0} m'},
+tower:{en:' · {0} m to the top', ko:' · 꼭대기까지 {0} m'},
 noteEst:{en:'Floor count estimated: the source data has no height for this building.', ko:'층수는 추정값입니다. 원본 데이터에 이 건물의 높이가 없습니다.'},
 noteTrad:{en:'Roof drawn from the footprint as a Korean hip-and-gable form.', ko:'지붕은 건물 윤곽을 바탕으로 한식 팔작지붕으로 그렸습니다.'},
 noteR:{en:'Floors from the MOLIT building register; height estimated from the floor count.', ko:'층수는 국토교통부 건축물대장에서, 높이는 층수로 추정했습니다.'},
@@ -8236,6 +8264,47 @@ stage.style.cursor='pointer'; }
 else { const P=NB.length?groundAt(e.clientX,e.clientY):null, n=(pickMass&&NB.find(q=>q.no===pickMass))||(P&&nbAt(P.x,-P.z));
 if(n){ preloadTile(n.no); tip.textContent=TX('clickAdd',tnm(n)); tip.style.left=e.clientX+'px'; tip.style.top=e.clientY+'px'; tip.hidden=false; stage.style.cursor='pointer'; }
 else { tip.hidden=true; stage.style.cursor=''; } } }
+if(GY&&GY.due())yield;const STORY=(window.__story=window.__story||{}), STORIED=['B-01','B-02','B-04','B-05','B-06','B-07','B-08','B-09','B-10','B-11','B-12','B-13','B-15','B-16','B-17','B-18','B-19','B-20','B-21','B-22','B-23','B-24','B-25','B-26','B-27'];
+if(GY&&GY.due())yield;let storyAsked=false;
+function storyOf(id){ const inf=info[id];
+if(!inf||!STORIED.includes(myNo)||!labelDefs[inf.n]) return null;
+if(STORY[myNo]) return STORY[myNo][inf.n]||null;
+storyLoad();
+return null; }
+function storyLoad(){ if(storyAsked||STORY[myNo]) return;
+storyAsked=true;
+const sc=document.createElement('script');
+sc.src='tiles/'+myNo+'.story.js';
+sc.onload=()=>{ if(U.uSel.value>0&&!$('card').hidden&&PG.selKey===myNo+':'+U.uSel.value) select(U.uSel.value); };
+sc.onerror=()=>{ storyAsked=false; };
+document.head.appendChild(sc); }
+if(GY&&GY.due())yield;if(STORIED.includes(myNo)) setTimeout(storyLoad,3000);
+function storyCard(st){ const l=L10N.ko()?'ko':'en';
+$('card').classList.toggle('story',!!st);
+for(const k of ['cStory','cFacts','cSrc','cHow']) $(k).hidden=!st;
+$('cNote').hidden=!!st;
+for(const [k,el] of [['floors','cFloors'],['height','cHeight'],['area','cArea']]) $(el).parentElement.hidden=!!(st&&st.hide&&st.hide.includes(k));
+if(!st) return;
+$('cStory').textContent=st.story[l];
+const F=$('cFacts'), R=$('cSrc');
+F.textContent='';
+for(const [k,v] of [['built',st.built],[st.art?'artist':'architect',st.by],['today',st.now]]) if(v){ const a=document.createElement('dt'), b=document.createElement('dd');
+a.textContent=TX(k);
+b.textContent=v[l];
+F.append(a,b); }
+R.textContent=TX('sources');
+st.src.forEach((s,i)=>{ const a=document.createElement('a');
+a.href=s[2];
+a.target='_blank';
+a.rel='noopener';
+a.textContent=s[l==='ko'?1:0];
+if(i) R.append(' · ');
+R.append(a); });
+const n=$('cHowNote');
+n.textContent=st.draw?st.draw[l]:$('cNote').textContent;
+n.lang=st.draw?l:($('cNote').lang||l);
+$('cHow').open=false;
+$('card').scrollTop=0; }
 if(GY&&GY.due())yield;const HSRC={r:'noteR',s:'noteS',x:'noteX'};
 function select(id,quiet){
 U.uSel.value=id>0?id:-1; const card=$('card');
@@ -8247,6 +8316,7 @@ const st=inf.storeys||inf.floors; $('cFloors').textContent=ft||st+(inf.kind==='t
 $('cHeight').textContent=inf.h.toFixed(inf.h<20?1:0)+' m'; $('cArea').textContent=Math.round(inf.sa!=null&&Math.abs(inf.area-inf.sa)<0.01?(inf.ga||inf.ra):inf.area).toLocaleString()+' m²';
 $('cNote').textContent=inf.note?inf.note+(inf.hkd?TX(...inf.hkd)+(inf.hkc?TX(inf.hkc):''):''):inf.est?TX('noteEst'):(inf.kind==='traditional'?TX('noteTrad'):TX(HSRC[inf.hs]||'noteOsm'));
 if(inf.note&&L10N.ko()) $('cNote').lang='en'; else $('cNote').removeAttribute('lang');
+storyCard(storyOf(id));
 if(U.uCutAll.value<0.5) PG.syncCut();
 }
 function cross(at){ if(!NB.length) return; let n=null;
